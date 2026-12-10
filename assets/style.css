@@ -225,6 +225,8 @@ html[lang="en"] .tagline {
 }
 
 .lead { margin: 0 0 20px; font-size: 18px; max-width: 34em; }
+.lead .pitch { display: block; margin-bottom: 8px; color: var(--heading); font-weight: 700; }
+html[lang="en"] .lead .pitch { font-weight: 500; }
 
 .status {
   display: inline-flex;
