@@ -347,6 +347,7 @@ html[lang="en"] .doc h1 { font-family: 'Lexend', sans-serif; font-weight: 500; l
 .doc p { margin: 0 0 14px; }
 .doc ul { margin: 0 0 14px; padding-left: 1.3em; }
 .doc li { margin-bottom: 8px; }
+.doc code { font-size: 0.92em; overflow-wrap: anywhere; }
 .doc .muted { color: var(--muted); font-size: 15px; }
 
 /* Footer */
