@@ -338,6 +338,18 @@ html[lang="en"] .card h3 { font-family: 'Lexend', sans-serif; font-weight: 500; 
 }
 .name-note p { margin: 0; max-width: 40em; }
 
+/* Text pages (privacy policy) */
+.doc { max-width: 760px; padding-top: 16px; padding-bottom: 64px; }
+.doc h1 { margin: 0 0 8px; font-size: 32px; line-height: 1.35; color: var(--heading); }
+html[lang="en"] .doc h1 { font-family: 'Lexend', sans-serif; font-weight: 500; letter-spacing: -0.01em; }
+.doc h2 { margin: 40px 0 8px; font-size: 22px; }
+.doc h3 { margin: 24px 0 4px; font-size: 17px; color: var(--heading); }
+.doc p { margin: 0 0 14px; }
+.doc ul { margin: 0 0 14px; padding-left: 1.3em; }
+.doc li { margin-bottom: 8px; }
+.doc code { font-size: 0.92em; overflow-wrap: anywhere; }
+.doc .muted { color: var(--muted); font-size: 15px; }
+
 /* Footer */
 footer {
   border-top: 1px solid var(--line);
