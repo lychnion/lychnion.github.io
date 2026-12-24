@@ -47,21 +47,31 @@
 <main class="wrap doc">
 <h1>Privacy policy</h1>
   <p class="muted">For the Lychnion app and lychnion.com · Last updated: 24 December 2026</p>
-  <p><strong>In short:</strong> Lychnion works on your device. There is no account, no advertising and no usage tracking, and we receive neither your questions nor your location.</p>
+  <p><strong>In short:</strong> Lychnion works on your device. There is no account, no advertising and no usage tracking, and we never receive your location. We receive a question or an answer only if you send it to us, for example in a report about an answer.</p>
 
   <h2>Who we are</h2>
   <p>Lychnion is published by Karida G.K. (<a href="https://karida.info">karida.info</a>), Japan. For any question about privacy, write to <a href="mailto:hello@lychnion.com">hello@lychnion.com</a>. If you ask, we will tell you our address and the name of our representative.</p>
 
   <h2>What the app keeps and uses on your device</h2>
   <ul>
-    <li><strong>Questions and answers.</strong> The AI runs on your device. Your conversations are saved there so you can read them again. The one exception is a base; see below.</li>
+    <li><strong>Questions and answers.</strong> The AI runs on your device. Your conversations are saved there so you can read them again. They leave it only if you use a base, report an answer, or have turned on backups of your device; see below.</li>
     <li><strong>Your location.</strong> If you allow it, the app uses your location to show it on the map, to find evacuation sites near you and to list guides for your region first. It does this only while you use the app, and it does not send your location to anyone. You can say no and still use the app.</li>
     <li><strong>Settings and downloads,</strong> such as your language, your region, the map area you used last, guides and maps, publishers you added, and bases you connected to with the notices they sent. On a computer, also the notices you enter and any signing keys you create.</li>
   </ul>
 
   <h2>What leaves your device, and when</h2>
   <h3>Downloads and updates</h3>
-  <p>The app fetches AI models, guides and maps from the internet, and checks for new versions. The files are on GitHub and Hugging Face. As with any download, these services see your IP address and which file was requested; their own privacy policies apply. The app does not send your questions, your location or an identifier of its own. If you set Updates to “Off” in Downloads, the app checks only when you open Downloads. On a computer, it also keeps checking while “Keep everything for phones” is on. If you follow the catalog of another publisher, the app fetches the catalog and its files from the addresses that publisher chose, and those servers see your IP address.</p>
+  <p>The app fetches AI models, guides and maps from the internet, and checks for new versions. The files are on GitHub and Hugging Face. As with any download, these services see your IP address and which file was requested; their own privacy policies apply. For this, the app does not send your questions, your location or an identifier of its own. If you set Updates to “Off” in Downloads, the app checks only when you open Downloads. On a computer, it also keeps checking while “Keep everything for phones” is on. If you follow the catalog of another publisher, the app fetches the catalog and its files from the addresses that publisher chose, and those servers see your IP address.</p>
+  <h3>Reporting an answer</h3>
+  <p>In versions that have “Report this answer” below an answer, you can use it to tell us that the answer is wrong or harmful. Nothing is sent until you press “Send”, and the app shows you first what will be sent:</p>
+  <ul>
+    <li>what you chose as the problem, and your comment if you write one</li>
+    <li>the answer, and the titles and publishers of the guides it was made from</li>
+    <li>your question, only if you turn on “Include my question”</li>
+    <li>the app version, the language, the type of device (such as Android), and whether a base answered</li>
+  </ul>
+  <p>We do not add your name, contact details, location or an identifier to the report. The answer may repeat something from your question, so check it before you send. Please do not write private details in the comment. We use reports only to check and improve Lychnion.</p>
+  <p>A report goes over an encrypted connection to our server at Cloudflare (a US company), which passes it on to us by email and does not store it. The server uses your IP address only to limit how many reports come in; the email does not hold it. Cloudflare handles the connection and the email for us, so it processes your IP address and the report. For a limited time it keeps technical records, such as the time and IP address of the connection, and the time and subject of the email. The report is then kept in our mailbox, which is hosted by Google (also a US company).</p>
   <h3>Using a base</h3>
   <p>A base is a computer that answers questions for phones on the same Wi-Fi, for example in an evacuation shelter. If you connect to one, your questions are sent to that computer over the Wi-Fi, not to us. The Lychnion app on that computer does not save them; the answers are saved on your phone like other conversations. Until you disconnect, your phone also contacts the base regularly for new notices, so the base sees your phone’s address on the Wi-Fi. None of this is encrypted, so other people on the same Wi-Fi may be able to read your questions and the answers. Do not ask a base anything private.</p>
   <h3>Using your computer as a base</h3>
@@ -71,7 +81,7 @@
   <h3>Backups of your device</h3>
   <p>If you have turned on backups in your device’s settings, Google or Apple may include the app’s data, such as saved conversations, in your own backup. We have no access to it.</p>
   <h3>Links and email</h3>
-  <p>Source links open in your browser, and the website you visit has its own privacy policy. If you email us, we use your address and message only to reply and to improve Lychnion. Email reaches us through service providers, including Cloudflare (a US company).</p>
+  <p>Source links open in your browser, and the website you visit has its own privacy policy. If you email us, we use your address and message only to reply and to improve Lychnion. Email reaches us through service providers, including Cloudflare and Google (US companies).</p>
 
   <h2>Test versions</h2>
   <p>To take part in a test on Google Play, you give us the email address of your Google account. We enter it in Google Play Console and use it only to give you access. We remove it when the test ends or when you ask. Google handles the download and any feedback you send through Google Play under its own privacy policy. Google Play may also show us technical reports, such as crashes, if you share them with developers in your device’s settings.</p>
@@ -84,10 +94,10 @@
     <li><strong>Mac:</strong> delete the app and the folder <code>~/Library/Containers/com.lychnion.app</code> (in Finder, choose Go &gt; Go to Folder and paste the path).</li>
     <li><strong>Windows:</strong> delete or uninstall the app, and delete the folders <code>%APPDATA%\Lychnion</code> and <code>%LOCALAPPDATA%\Lychnion</code>.</li>
   </ul>
-  <p>Files you saved elsewhere, such as a key backup or a USB stick, are not deleted. A device backup is deleted in your Google or Apple account. We keep emails as long as we need them to answer you, and delete them if you ask. You can ask us at <a href="mailto:hello@lychnion.com">hello@lychnion.com</a> to show, correct or delete the information we hold about you.</p>
+  <p>Files you saved elsewhere, such as a key backup or a USB stick, are not deleted. A device backup is deleted in your Google or Apple account. We keep emails as long as we need them to answer you, and delete them if you ask. We delete reports about answers when we no longer need them to check and improve Lychnion, at the latest after one year. Because a report does not say who sent it, we can find yours only if you tell us what it said and when you sent it, and we may not be able to confirm that it is yours. You can ask us at <a href="mailto:hello@lychnion.com">hello@lychnion.com</a> to show, correct or delete the information we hold about you.</p>
 
   <h2>Security</h2>
-  <p>The app checks the signature and content of every guide, map and AI model it downloads before using it. What is on your device is protected by the device’s own security, such as its screen lock. Only the people who run Lychnion can read the emails and tester addresses we receive, apart from the service providers named above.</p>
+  <p>The app checks the signature and content of every guide, map and AI model it downloads before using it. What is on your device is protected by the device’s own security, such as its screen lock. Only the people who run Lychnion can read the emails, reports and tester addresses we receive, apart from the service providers named above.</p>
 
   <h2>Children</h2>
   <p>The app does not ask anyone for personal information, including children.</p>
