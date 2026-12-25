@@ -11,8 +11,8 @@ checked out there does not matter.
 
 Needs only Python 3.9+ and git. The Markdown reader knows the few things the
 sources use and stops at anything else, so nothing is shown wrongly without
-notice. docs/ and ja/docs/ belong to this script: files it does not
-write are deleted. --check writes nothing and fails if a page is out of date.
+notice. docs/ and ja/docs/ belong to this script: files it does not write are
+deleted, but it stops before a page would go away without a redirect. --check writes nothing and fails if a page is out of date.
 Both also check every internal link and anchor of the whole site.
 """
 import argparse
@@ -96,6 +96,8 @@ class Unsupported(ValueError):
 
 
 ITEM = re.compile(r"(-|\d+\.)( +)(?=\S)")
+# Lines inside a paragraph that Markdown, or a person, could read as something else.
+UNCLEAR = re.compile(r"(\s|>|\||[+*] |\d+[.)] |(-+|=+)\s*$|[\s|:-]*\|[\s|:-]*$)")
 FENCE = re.compile(r"```(\w*)$")
 # Things the sources do not use today. Stop instead of showing them raw.
 UNKNOWN = re.compile(r"(>|\||\t|\* |\+ |~~~|\d+\) |(-{3,}|\*{3,}|_{3,}|={3,})\s*$|\[[^\]]+\]: |<[a-zA-Z/!])")
@@ -117,6 +119,8 @@ def blocks(lines):
             out.append(("code", (m[1], "\n".join(lines[i + 1:end]))))
             i = end + 1
         elif m := re.match(r"(#{1,6}) +(.+?)\s*$", line):
+            if m[2].endswith("#"):
+                raise Unsupported(f"not supported: {line}")
             out.append(("h", (len(m[1]), m[2])))
             i += 1
         elif ITEM.match(line):
@@ -127,7 +131,7 @@ def blocks(lines):
             start = i
             while i < len(lines) and lines[i].strip() and not (
                     i > start and (re.match(r"(- +\S|1\. +\S|```|#{1,6} )", lines[i]))):
-                if i > start and re.match(r"(>|\||(-+|=+)\s*$)", lines[i]):
+                if i > start and UNCLEAR.match(lines[i]):
                     raise Unsupported(f"not supported: {lines[i]}")
                 i += 1
             if any(l.endswith(("  ", "\\")) for l in lines[start:i - 1]):
@@ -174,6 +178,18 @@ def read_list(lines, i, out):
     return i
 
 
+# The sources write these two without a scheme. Only ASCII, so Japanese text
+# right after an address stays outside the link.
+MAIL = re.compile(r"(?<![\w.+/@-])([a-z0-9.+-]+@lychnion\.com)(?![a-z0-9-])")
+GITHUB = re.compile(r"(?<![\w./@-])(github\.com/lychnion/[A-Za-z0-9_./?=&#-]*[A-Za-z0-9_/-])")
+
+
+def code_tag(text):
+    japanese = len(re.findall(r"[\u3040-\u30ff\u4e00-\u9fff]", text))
+    lang = ' lang="ja"' if japanese > len(re.findall("[A-Za-z]", text)) else ""
+    return f"<code{lang}>{html.escape(text, quote=False)}</code>"
+
+
 def inline(text, resolve):
     """HTML of one paragraph's text. resolve turns a link target into an href."""
     kept = []
@@ -186,7 +202,7 @@ def inline(text, resolve):
         t = m[2].replace("\n", " ")
         if len(t) > 2 and t[0] == t[-1] == " " and t.strip():
             t = t[1:-1]
-        return keep(f"<code>{html.escape(t, quote=False)}</code>")
+        return keep(code_tag(t))
 
     def link(label, target):
         return keep(f'<a href="{html.escape(resolve(target))}">') + label + keep("</a>")
@@ -195,13 +211,15 @@ def inline(text, resolve):
     text = re.sub(r"<(https://[^\s<>]+)>", lambda m: link(m[1], m[1]), text)
     if m := re.search(r"!\[|\\|`|<[a-zA-Z/!]|&#?\w+;|~~", text):
         raise Unsupported(f"{m[0]!r} in: {text}")
-    text = re.sub(r"\[([^\[\]]+)\]\(([^()\s]+)\)", lambda m: link(m[1], m[2]), text)
-    # The sources write these two without a scheme. Only ASCII, so Japanese
-    # text right after an address stays outside the link.
-    text = re.sub(r"(?<![\w.+/@-])([a-z0-9.+-]+@lychnion\.com)(?![a-z0-9-])",
-                  lambda m: link(m[1], "mailto:" + m[1]), text)
-    text = re.sub(r"(?<![\w./@-])(github\.com/lychnion/[A-Za-z0-9_./-]*[A-Za-z0-9_/-])",
-                  lambda m: link(m[1], "https://" + m[1]), text)
+
+    def named(m):
+        if MAIL.search(m[1]) or GITHUB.search(m[1]):
+            raise Unsupported(f"an address as the text of a link: {m[0]}")
+        return link(m[1], m[2])
+
+    text = re.sub(r"\[([^\[\]]+)\]\(([^()\s]+)\)", named, text)
+    text = MAIL.sub(lambda m: link(m[1], "mailto:" + m[1]), text)
+    text = GITHUB.sub(lambda m: link(m[1], "https://" + m[1]), text)
     text = html.escape(text, quote=False)
     text = re.sub(r"\*\*(?=\S)(.+?)(?<=\S)\*\*", r"<strong>\1</strong>", text, flags=re.S)
     if m := re.search(r"\*|\]\(|(?<!\w)_\w|\w_(?!\w)", text):
@@ -226,7 +244,7 @@ def render(tree, resolve, ids):
             out.append(f"<p>{inline(v, resolve)}</p>")
         elif kind == "code":
             # tabindex: a block that scrolls sideways can be scrolled by keyboard
-            out.append(f'<pre tabindex="0"><code>{html.escape(v[1], quote=False)}</code></pre>')
+            out.append(f'<pre tabindex="0">{code_tag(v[1])}</pre>')
         else:
             start, loose, items = v
             attr = f' start="{start}"' if start != 1 else ""
@@ -249,8 +267,8 @@ class Source:
 
     def __init__(self, repo, commit, folder):
         self.repo, self.commit, self.dir = repo, commit, folder / repo
-        self.date = datetime.datetime.fromisoformat(
-            self.git("show", "-s", "--format=%cI", commit).strip()).astimezone(JST).date()
+        self.date = datetime.datetime.fromtimestamp(
+            int(self.git("show", "-s", "--format=%ct", commit)), JST).date()
 
     def git(self, *args):
         run = subprocess.run(["git", "-C", str(self.dir), *args], capture_output=True)
@@ -264,7 +282,7 @@ class Source:
         return self.git("show", f"{self.commit}:{path}")
 
     def names(self, folder):
-        return self.git("ls-tree", "--name-only", f"{self.commit}:{folder}").split()
+        return self.git("ls-tree", "-z", "--name-only", f"{self.commit}:{folder}").strip("\0").split("\0")
 
     def version(self, path):
         m = re.search(r"^version:\s*([0-9.]+)", self.read(path), re.M)
@@ -403,6 +421,27 @@ def shell(lang, url, title, description, body, other):
 """
 
 
+def redirect(lang, url, goal):
+    """GitHub Pages cannot answer with a redirect, so a small page does it."""
+    text = "このページは移動しました" if lang == "ja" else "This page has moved"
+    return f"""<!doctype html>
+<!-- Made by tools/build_docs.py from "redirects" in tools/docs.json. -->
+<html lang="{lang}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{text} | Lychnion</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="{SITE}{goal}">
+<meta http-equiv="refresh" content="0; url={goal}">
+</head>
+<body>
+<p><a href="{goal}">{text}</a></p>
+</body>
+</html>
+"""
+
+
 def nav(lang, prefix, topics, singles, current):
     """The list of all docs pages. prefix: relative path to the docs start page."""
     t = TEXT[lang]
@@ -524,6 +563,15 @@ def build(folder):
                     note='<p class="note">This guide is in English only. '
                          '<span lang="ja">日本語版はまだありません。</span></p>\n'),
             ("/ja/docs/", False))
+    for old, new in config["redirects"].items():
+        both = old.startswith("using/")
+        for lang, root in (("en", "/docs/"), ("ja", "/ja/docs/"))[:2 if both else 1]:
+            url, goal = f"{root}{old}/", f"{root}{new}/"
+            if url in pages:
+                sys.exit(f"tools/docs.json: {url} is a page, so it cannot be a redirect")
+            if goal not in pages:
+                sys.exit(f"tools/docs.json: the redirect from {url} goes to {goal}, which is not a page")
+            pages[url] = redirect(lang, url, goal)
     return {url.strip("/") + "/index.html": text for url, text in pages.items()}
 
 
@@ -544,8 +592,9 @@ class Links(HTMLParser):
         self.targets += [(k, a[k]) for k in ("href", "src") if a.get(k) is not None]
 
 
-def broken_links(site):
-    """Problems in the internal links of {file: text}."""
+def broken_links(site, going=()):
+    """Problems in the internal links of {file: text}. going: files that this
+    run deletes, so a link must not lead to them."""
     parsed = {f: Links(text) for f, text in site.items()}
     problems = []
     for file, page in parsed.items():
@@ -562,7 +611,7 @@ def broken_links(site):
             goal = file if not path else posixpath.normpath(posixpath.join("/" + posixpath.dirname(file), path)).lstrip("/")
             if path and (path.endswith("/") or posixpath.basename(path) in (".", "..")):
                 goal = posixpath.join(goal, "index.html")
-            if goal not in parsed and not (ROOT / goal).is_file():
+            if goal not in parsed and (goal in going or not (ROOT / goal).is_file()):
                 problems.append(f"{file}: {target} leads nowhere")
             elif goal in parsed and url.fragment and unquote(url.fragment) not in parsed[goal].ids:
                 problems.append(f"{file}: {target} has no such anchor")
@@ -579,22 +628,22 @@ def main():
     except Unsupported as e:
         sys.exit(f"Markdown this script does not know. {e}")
 
-    old = {f.relative_to(ROOT).as_posix(): f for d in OWNED for f in (ROOT / d).rglob("*") if f.is_file()}
+    old = {f.relative_to(ROOT).as_posix(): f for d in OWNED for f in (ROOT / d).rglob("*")
+           if f.is_file() and f.name[0] != "."}
     hand = {f.relative_to(ROOT).as_posix(): f.read_text(encoding="utf-8") for f in ROOT.rglob("*.html")
             if f.relative_to(ROOT).parts[0][0] != "." and f.relative_to(ROOT).parts[0] != "tools"}
     site = {**{f: text for f, text in hand.items() if f not in old}, **pages}
-    if problems := broken_links(site):
+    stale = [n for n in old if n not in pages]
+    if problems := broken_links(site, stale):
         sys.exit("\n".join(problems))
 
-    # A published address is a promise: say so when one goes away.
-    for name in sorted(n for n in old if n.endswith(".html")):
-        if name not in pages:
-            print(f"gone, needs a redirect if it was published: {name}")
-        else:
-            for i in sorted(Links(hand[name]).ids - Links(pages[name]).ids):
-                print(f"anchor gone: {name}#{i}")
-
-    stale = [n for n in old if n not in pages]
+    # A published address is a promise. Nothing is written until it is kept.
+    if gone := sorted(n for n in stale if n.endswith("index.html")):
+        sys.exit("These pages would go away. Add them to \"redirects\" in tools/docs.json, "
+                 "or delete them by hand if they were never published:\n" + "\n".join(gone))
+    for name in sorted(n for n in old if n in pages):
+        for i in sorted(Links(hand[name]).ids - Links(pages[name]).ids):
+            print(f"anchor gone, links to it now open the top of the page: {name}#{i}")
     changed = [n for n, text in pages.items() if n not in old or old[n].read_bytes() != text.encode("utf-8")]
     if args.check:
         if stale or changed:

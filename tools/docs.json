@@ -22,5 +22,6 @@
       "title": "Hosting guides and maps with lychnion_node",
       "description": "For people who run a server or a small box: serve Lychnion guides and maps, and keep them up to date."
     }
-  ]
+  ],
+  "redirects": {}
 }

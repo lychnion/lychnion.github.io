@@ -128,11 +128,11 @@ can change it to <code>waves</code>, <code>water_drop</code>, <code>thunderstorm
 <p><strong>What is left out.</strong> Passages under 25 characters are mostly menus and
 captions, so <code>draft</code> drops them, unless they end a longer passage. It
 says how many and shows the first ones; <code>draft.json</code> has all of them at
-its end, under <code>dropped</code>. A short one can matter (<code>川に近づかない。</code>):
+its end, under <code>dropped</code>. A short one can matter (<code lang="ja">川に近づかない。</code>):
 move it to <code>passages</code>. <code>build</code> ignores what stays in <code>dropped</code>. Not
 listed: what is never read (see "Review"), headings without text under
-them in the part that is read, and the fixed lines <code>子項目を開閉</code>, <code>この記事で伝えたいトピックス</code>,
-<code>関連リンク</code>, <code>ページの先頭へ</code>, <code>印刷</code> and <code>このページの本文へ移動</code>.</p>
+them in the part that is read, and the fixed lines <code lang="ja">子項目を開閉</code>, <code lang="ja">この記事で伝えたいトピックス</code>,
+<code lang="ja">関連リンク</code>, <code lang="ja">ページの先頭へ</code>, <code lang="ja">印刷</code> and <code lang="ja">このページの本文へ移動</code>.</p>
 <p><strong>Text around the main part.</strong> Many pages mark their main part (<code>&lt;main&gt;</code>,
 <code>&lt;article&gt;</code> or <code>role="main"</code>). If the largest one holds at least a fifth of the page's
 text, the passages come only from there; otherwise they come from the
@@ -162,7 +162,7 @@ are. It never drops a heading: use <code>skip_headings</code>.</li>
 and everything after it. Choose a text that is only in the footer: if
 it is also in a sentence higher up, the page ends there. The fixed
 lines above count only if the marker is the whole line, for example
-<code>ページの先頭へ</code>.</li>
+<code lang="ja">ページの先頭へ</code>.</li>
 </ul>
 <p>You can leave out any of the three. <code>draft</code> says what each rule
 dropped, puts it under <code>dropped</code> too, and warns when a rule matched
@@ -181,8 +181,8 @@ and <code>build</code> refuses the draft until you typed the character by hand, 
 deleted it if it is only an icon.</p>
 <p>Saved text files (<code>.txt</code>) must be UTF-8.</p>
 <p><strong>PDFs</strong> (an address or a saved <code>.pdf</code> file, at most 5 MB and 300
-pages): the text of each page goes under the heading <code>1ページ</code>,
-<code>2ページ</code> and so on (<code>Page 1</code> in other languages), so you can find it
+pages): the text of each page goes under the heading <code lang="ja">1ページ</code>,
+<code lang="ja">2ページ</code> and so on (<code>Page 1</code> in other languages), so you can find it
 again. Compare it with the PDF:</p>
 <ul>
 <li>A table with ruled lines becomes one line per row, with <code>|</code>

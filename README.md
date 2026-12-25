@@ -23,7 +23,7 @@ Plain static files: what is on `main` is what is online. Served by GitHub Pages 
 
 1. Fetch `main` in the clones of `lychnion` and `lychnion-studio`, which must be next to this repository (or pass `--sources DIR`).
 2. Put the new commits into `tools/docs.json` and run `python3 -I tools/build_docs.py`. It needs only Python 3.9 or newer and git. It stops at Markdown it does not know and at broken internal links.
-3. If it says that a page or an anchor is gone, other sites may link to it: keep the old address working. Page addresses come from the file names in `help/`, anchors from the English headings.
+3. Page addresses come from the file names in `help/`. If a file got a new name, the script stops until you add the old address to `redirects` in `tools/docs.json`, for example `"using/old-name": "using/new-name"`. It counts for both languages. Anchors come from the English headings; the script names the ones that are gone.
 4. Run `python3 tools/test_build_docs.py`, look at the changed pages, and open a pull request with the commits and the pages together.
 
 `python3 -I tools/build_docs.py --check` changes nothing and fails if a page does not match its source.
