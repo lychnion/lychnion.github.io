@@ -22,11 +22,13 @@ Plain static files: what is on `main` is what is online. Served by GitHub Pages 
 **Bring the docs up to date**
 
 1. Fetch `main` in the clones of `lychnion` and `lychnion-studio`, which must be next to this repository (or pass `--sources DIR`).
-2. Put the new commits into `tools/docs.json` and run `python3 -I tools/build_docs.py`. It needs only Python 3.9 or newer and git. It stops at Markdown it does not know and at broken internal links.
+2. Put the new commits into `tools/docs.json`. Run `python3 -I tools/build_pdfs.py`, then `python3 -I tools/build_docs.py`. They need Python 3.9 or newer and git, and the first also Google Chrome or Chromium. They stop at Markdown they do not know and at broken internal links.
 3. Page addresses come from the file names in `help/`. If a file got a new name, the script stops until you add the old address to `redirects` in `tools/docs.json`, for example `"using/old-name": "using/new-name"`. It counts for both languages. Point older redirects straight at the new page too; `""` is the docs start page. Anchors come from the English headings; the script names the ones that are gone.
-4. Run `python3 tools/test_build_docs.py`, look at the changed pages, and open a pull request with the commits and the pages together.
+4. Run `python3 tools/test_build_docs.py` and `python3 tools/test_build_pdfs.py`, look at the changed pages and PDFs, and open a pull request with the commits, the pages and the PDFs together.
 
-`python3 -I tools/build_docs.py --check` changes nothing and fails if a page does not match its source.
+With `--check`, both scripts change nothing and fail if a page or a PDF does not match its source.
+
+`pdf/` holds the same texts for printing, made by `tools/build_pdfs.py`: A4 booklets in which each topic starts on a new page, and the one-page base setup sheet, copied from `lychnion` as it is. Only PDFs whose text or layout changed are printed again. Do not rename the files: people may have linked to them.
 
 ## Warnings about publishers
 
