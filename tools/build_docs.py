@@ -595,7 +595,7 @@ def build(folder):
                     about("en", s["product"], src, s["path"], s["version_file"]),
                     nav("en", "../", topics, singles, path), TEXT["en"][s["slug"]],
                     note='<p class="note">This guide is in English only. '
-                         '<span lang="ja">日本語版はまだありません。</span></p>\n'
+                         '<span lang="ja">このサイトに日本語版はまだありません。</span></p>\n'
                          + pdf_link("en", "/docs/" + path, f"{s['slug']}-guide-en", "guide_pdf", s["title"])),
             ("/ja/docs/", False))
     real = set(pages)
