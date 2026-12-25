@@ -1,7 +1,7 @@
 {
   "sources": {
     "lychnion": "df4b058f38f0c83ce4fc5f86b473b79857726fdc",
-    "lychnion-studio": "297aec6b9e3fe60e264b75b0ab799db3d58122ab"
+    "lychnion-studio": "ea20f774b0091988947130c497a9bd87bf6a8c67"
   },
   "using": {"repo": "lychnion", "folder": "help", "version_file": "pubspec.yaml",
             "sheet": {"topic": "base-sheet", "file": "assets/help/base-sheet-{lang}.pdf"}},
