@@ -136,6 +136,28 @@ move it to <code>passages</code>. <code>build</code> ignores what stays in <code
 listed: what is never read (see "Review"), headings without text under
 them in the part that is read, and the fixed lines <code lang="ja">子項目を開閉</code>, <code lang="ja">この記事で伝えたいトピックス</code>,
 <code lang="ja">関連リンク</code>, <code lang="ja">ページの先頭へ</code>, <code lang="ja">印刷</code> and <code lang="ja">このページの本文へ移動</code>.</p>
+<p><strong>Move an entry to <code>passages</code>.</strong> In <code>draft.json</code>, cut the whole entry
+from <code>dropped</code>, from its <code>{</code> to its <code>}</code>, and paste it into the list
+<code>passages</code>, where people should read it. The line <code>why</code> can stay. Put a
+comma between two entries and none after the last one, in both lists. If
+something is wrong there, <code>build</code> stops and says so. Here the first
+entry was moved:</p>
+<pre tabindex="0"><code>"passages": [
+  {
+    "source": "jp.city.example.bousai/s1",
+    "why": "short",
+    "heading": "川の近くでは",
+    "text": "川に近づかない。"
+  },
+  {
+    "source": "jp.city.example.bousai/s1",
+    "heading": "避難所",
+    "text": "大雨のときは、早めに避難してください。"
+  }
+],</code></pre>
+<p><code>text</code> can hold several lines, with <code>\n</code> between them. A line that starts
+with <code>## </code> is a heading: do not leave it in the text. Move it to
+<code>heading</code>, without <code>## </code>, or make a new entry for the text below it.</p>
 <p><strong>Text around the main part.</strong> Many pages mark their main part (<code>&lt;main&gt;</code>,
 <code>&lt;article&gt;</code> or <code>role="main"</code>). If the largest one holds at least a fifth of the page's
 text, the passages come only from there; otherwise they come from the
@@ -148,13 +170,18 @@ the first of them. Move what belongs in the guide to <code>passages</code>. The
 rules below do not apply to this list.</p>
 <p><strong>Rules for your site.</strong> If every page of your site brings the same
 menu, contact block or footer into the draft, write them once into a
-file, for example <code>rules.json</code> (saved as UTF-8), and add
-<code>--rules rules.json</code>:</p>
+file, for example <code>rules.json</code> (saved as UTF-8), in the folder of
+Lychnion Studio, where you run the commands:</p>
 <pre tabindex="0"><code>{
   "skip_headings": ["", "このページへのお問合せ"],
   "drop_lines": ["本文へスキップ"],
   "end_marker": "関連ページ一覧"
 }</code></pre>
+<p>Then make the draft again with <code>--rules rules.json</code>. <code>--force</code> replaces
+the draft you have, with every change you made in it, so write the rules
+before you edit the draft. Give the same pages and options as the first
+time:</p>
+<pre tabindex="0"><code>dart run bin/lychnion_studio.dart draft --id jp.city.example.bousai --publisher "Example City" --rules rules.json --force https://www.city.example.lg.jp/bousai/jishin.html https://www.city.example.lg.jp/bousai/hinanjo.html</code></pre>
 <ul>
 <li><code>skip_headings</code>: drops the text under a heading with exactly this
 text, up to the next heading of any size. <code>""</code> is the text before the
@@ -376,14 +403,21 @@ your key or a backup of it. Then:</p>
 <ol>
 <li>Publish your catalog again, with the statement in it (see "Tell phones
 about it") and with the new records from <code>publisher/records/</code> in place
-of the old ones. Records of the revoked key are no longer used: a
-catalog that still lists only those shows nothing. (Take the newest
-version of each. If a guide has no new record there, for example after
+of the old ones. (No catalog on the internet? Do the steps under
+"Without a catalog on the internet" below instead.) Records of the
+revoked key are no longer used: a catalog that still lists only those
+shows nothing. (Take the newest version of each. If a guide has no new record there, for example after
 a restore, publish it again with a higher version.) Make your USB
 sticks again too.</li>
 <li>Save a new key backup and a new copy of <code>publisher/keys.json</code>, next to
-the older copies. Once
-the catalog is published, destroy every backup of the revoked key.</li>
+the older copies. Once the catalog is published, destroy every backup
+of the revoked key. Without a catalog on the internet, keep one, as
+safely as the new one, and write "revoked, never restore" on it: if this computer breaks, only that backup can
+still tell others that the key was revoked. On the new computer, first
+choose "Revoke a lost key from a backup" with it, then restore your
+newest backup. After that, publish each guide and map again with a higher
+version, and do the steps under "Without a catalog on the internet" for
+every base that has not had them.</li>
 <li>Take down your old QR code and link everywhere (posters, website,
 emails): a phone that adds the old one trusts the stolen key until
 the statement reaches it.</li>
@@ -394,6 +428,33 @@ your new code. Until then, phones that added the revoked key show
 your publisher as revoked and refuse its code. If a phone says that your publisher is
 already added with another key, it knows an older key of yours: remove
 your publisher there, then add the new code.</li>
+</ol>
+<p><strong>Without a catalog on the internet</strong>, a phone learns of the revocation
+only from a base that has the statement, or from a phone that already knows
+and shares its guides ("Share with people nearby"). Until then it trusts
+the stolen key, also for new guides the thief signs. So do all of this:</p>
+<ol>
+<li>If a guide or map has no new record in <code>publisher/records/</code>, publish it
+again with a higher version.</li>
+<li>On the computer where you revoked the key, make a new USB stick
+(Settings → "Offline data" → "Download settings" → "Copy to a USB
+stick"). It carries the statement and your newly signed guides and
+maps. If this computer is a base, it passes the statement on to phones
+that connect to it.</li>
+<li>Do this step and the next two on every other base that has your guides
+or maps, in this order. Load the stick ("Load from a USB stick", at the
+same place). The base learns that the key was revoked. The app counts
+your guides as "not trusted"; that is expected here.</li>
+<li>Remove your publisher (Settings → "Offline data" → "Publishers", then
+the bin button, "Remove", next to your publisher), which also deletes its guides and maps on this base. Then
+choose "Add from a link" and paste your new link. Bring it as text: "Copy
+link" in "Publish your own" gives it to you. If you remove your publisher
+before step 3, the base never passes on the statement.</li>
+<li>Load the stick again. Your guides and maps are back.</li>
+<li>Ask everyone else to remove your publisher and add your new code: on
+your official website, and with notices at your office and in the
+shelters. Do not count on the statement reaching phones that never
+connect to one of your bases.</li>
 </ol>
 <p><strong>If you lost the computer</strong> and someone else may have it, revoke its key
 on the new computer, before you create a key there. (If it only broke,
@@ -417,8 +478,17 @@ too, start again at "Make it".</li>
 <p>If you already created a key on the new computer, the button for a lost
 key is not shown there: do step 1 on another computer or in another user
 account, and add the statement to your catalog. Sticks and the base of
-your new computer then do not carry it: without a catalog on the
-internet, ask people to remove your publisher and add your new code.</p>
+your new computer then do not carry it. Without a catalog on the internet,
+you need two USB sticks for the steps there. Label them:</p>
+<ul>
+<li><strong>Stick A:</strong> make it as in step 2 there, but on your new computer. It holds
+your new guides and maps, not the statement. Load it in step 5.</li>
+<li><strong>Stick B:</strong> make it on the other computer, where you revoked the key. It
+holds only the statement. Load it in step 3; nothing is counted as "not
+trusted" then. Never copy to it from your new computer: that removes the
+statement.</li>
+</ul>
+<p>Your new computer itself does not need steps 3 to 5.</p>
 <p>An older backup revokes only its older key. People who added your newer
 key keep trusting the lost one. If you have no backup of the newest key,
 ask people to remove your publisher and add your new code.</p>
@@ -469,15 +539,18 @@ your catalog with a link (<code>lychnion://catalog?…</code>).</li>
 (Settings → "Offline data" → "Download settings" →
 "Copy to a USB stick") and load it on another base.</li>
 </ul>
-<p>See <a href="https://github.com/lychnion/lychnion/blob/main/docs/distribution.md"><code>docs/distribution.md</code></a>
-in the app repository for how signing, versions and nodes work.</p>
+<p>How signing, versions and nodes work:
+<a href="https://github.com/lychnion/lychnion/blob/main/docs/distribution.md">how apps and data are distributed</a>.</p>
 <h2 id="not-yet">Not yet</h2>
-<p>Heading levels (a guide has one heading for each passage, so a smaller
-heading does not show the one above it), text in pictures (scanned PDFs),
-translation with a larger model, a
-desktop window for the whole studio, and publishing to your node from the
-studio.</p>
-<p class="muted about">Describes Lychnion Studio 0.1.0, as of 25 December 2026. <a href="https://github.com/lychnion/lychnion-studio/blob/297aec6b9e3fe60e264b75b0ab799db3d58122ab/docs/publishing.md">Source text (297aec6)</a></p>
+<ul>
+<li>Heading levels (a guide has one heading for each passage, so a smaller
+heading does not show the one above it)</li>
+<li>Text in pictures (scanned PDFs)</li>
+<li>Translation with a larger model</li>
+<li>A desktop window for the whole studio</li>
+<li>Publishing to your node from the studio</li>
+</ul>
+<p class="muted about">Describes Lychnion Studio 0.1.0, as of 25 December 2026. <a href="https://github.com/lychnion/lychnion-studio/blob/ea20f774b0091988947130c497a9bd87bf6a8c67/docs/publishing.md">Source text (ea20f77)</a></p>
 </main>
 <nav class="docs-nav" aria-label="Docs">
 <h2>Using the app</h2>
