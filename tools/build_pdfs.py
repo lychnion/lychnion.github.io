@@ -7,8 +7,9 @@ Run this before tools/build_docs.py, whose pages link to the PDFs. Both read
 the commits pinned in tools/docs.json.
 
 A4, large type, page numbers. Each topic starts on a new page, so one topic
-can be printed alone. The base setup sheet is one page of its own, made in
-lychnion/lychnion (tool/build_base_sheet.py), and copied from there as it is.
+can be printed alone. The base setup sheet is not in the booklet: it is one page
+of its own, made in lychnion/lychnion (tool/build_base_sheet.py), and copied
+from there as it is.
 
 Google Chrome or Chromium prints the pages, so nothing has to be installed.
 Set CHROME to its path if it is not found. The font is the app's own (BIZ
@@ -21,6 +22,7 @@ Chrome, can tell when one is out of date.
 import argparse
 import hashlib
 import html
+import inspect
 import json
 import os
 import re
@@ -39,8 +41,13 @@ MARK = b"%lychnion-pdf-source "
 FONTS = {400: "assets/fonts/BIZUDPGothic-Regular.ttf", 700: "assets/fonts/BIZUDPGothic-Bold.ttf"}
 
 TEXT = {
-    "en": {"contents": "Contents", "online": "Newest version:", "page": '"Page " counter(page) " of " counter(pages)'},
-    "ja": {"contents": "目次", "online": "最新版：", "page": 'counter(page) " / " counter(pages) " ページ"'},
+    "en": {"contents": "Contents", "online": "Newest version:", "sheet": "On its own page:",
+           "typing": "Commands: a line that starts further right belongs to the line above. "
+                     "Type both as one line, with a space between them.",
+           "page": '"Page " counter(page) " of " counter(pages)'},
+    "ja": {"contents": "目次", "online": "最新版：", "sheet": "別の 1 ページの PDF：",
+           "typing": "コマンド：右にずれて始まる行は、上の行の続きです。間に空白を入れて、1 行で入力してください。",
+           "page": 'counter(page) " / " counter(pages) " ページ"'},
 }
 
 CSS = """
@@ -53,8 +60,8 @@ CSS = """
 * { box-sizing: border-box; }
 body { margin: 0; color: #000; background: #fff; font: 400 %(size)s Guide; line-break: strict; overflow-wrap: break-word; }
 h1, h2, h3 { line-height: 1.35; break-after: avoid; }
-h1 { margin: 0 0 6mm; font-size: 22pt; }
-h2 { margin: 6.5mm 0 1.5mm; font-size: 14.5pt; }
+h1 { margin: 0 0 6mm; font-size: 19pt; }
+h2 { margin: 6.5mm 0 1.5mm; font-size: 13.5pt; }
 h3 { margin: 6mm 0 1mm; font-size: 12.5pt; }
 p { margin: 0 0 3mm; orphans: 3; widows: 3; }
 ul, ol { margin: 0 0 3mm; padding-left: 7mm; }
@@ -63,16 +70,17 @@ li > p:last-child, li > ul:last-child, li > ol:last-child, li > pre:last-child {
 a { color: #000; text-decoration-thickness: .2mm; text-underline-offset: .6mm; }
 code, pre { font-family: Guide; }
 code { padding: 0 .8mm; background: #eee; overflow-wrap: anywhere; }
-pre { margin: 0 0 3mm; padding: 3mm 4mm; border: .3mm solid #888; font-size: .88em; line-height: 1.5;
+pre { margin: 0 0 3mm; padding: 3mm 4mm; border: .3mm solid #888; font-size: .77em; line-height: 1.5;
       white-space: pre-wrap; overflow-wrap: anywhere; break-inside: avoid; }
 p:has(+ pre, + ul, + ol) { break-after: avoid; }
-.option { white-space: nowrap; }
+.word { white-space: nowrap; }
+pre .row { display: block; min-height: 1.5em; padding-left: 10mm; text-indent: -10mm; }
 .line { padding: 0 .06em; border-bottom: .25mm solid; }
 pre code { padding: 0; background: none; }
 .url { overflow-wrap: anywhere; font-size: .88em; }
 .chapter { break-before: page; }
 .cover svg { display: block; width: 26mm; height: 26mm; margin: 6mm 0 8mm -3mm; }
-.cover h1 { margin-bottom: 4mm; font-size: 28pt; }
+.cover .title { margin-bottom: 4mm; font-size: 28pt; font-weight: 700; line-height: 1.35; }
 .cover p { margin-bottom: 1mm; font-size: 11pt; }
 .cover h2 { margin-top: 14mm; }
 .toc { list-style: none; padding: 0; }
@@ -87,7 +95,7 @@ LOGO = ('<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 25 L32 10 L52 
         'stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="36" r="11" fill="#F2B544" '
         'stroke="#16233F" stroke-width="2.6"/><path d="M26.5 51 H37.5 L32 59 Z" fill="#16233F"/></svg>')
 # The menu button: not in the font.
-DOTS = ('<svg width=".5em" height="1em" viewBox="0 0 8 16" role="img" aria-label="menu" style="vertical-align:-.15em">'
+DOTS = ('<svg width=".5em" height="1em" viewBox="0 0 8 16" role="img" aria-label="⋮" style="vertical-align:-.15em">'
         '<circle cx="4" cy="3" r="1.6"/><circle cx="4" cy="8" r="1.6"/><circle cx="4" cy="13" r="1.6"/></svg>')
 
 
@@ -100,7 +108,8 @@ UNREADABLE = ('<svg width="1em" height="1em" viewBox="0 0 16 16" role="img" aria
 def for_print(markup):
     """Paper has no links: adds the address where the text does not show it.
     And commands are typed from it: the font's own underscore is hardly visible,
-    and an option such as --name must not break after its hyphens."""
+    options and addresses must not break after a hyphen, and it must show where a
+    long line goes on (.row)."""
     def link(m):
         url, text = html.unescape(m[1]), html.unescape(re.sub("<[^>]+>", "", m[2]))
         shown = re.sub("^(https://|mailto:)", "", url)
@@ -108,12 +117,19 @@ def for_print(markup):
         url = re.sub(r"(/blob/[0-9a-f]{7})[0-9a-f]{33}/", r"\1/", url)
         return m[0] if shown in text else f'{m[0]} <span class="url">({html.escape(url)})</span>'
 
-    def typed(m):
-        text = re.sub(r"--[a-z][a-z-]*", r'<span class="option">\g<0></span>', m[1])
-        return text.replace("_", '<span class="line">_</span>')
+    def word(m):
+        # The longest that fits on a line of a command box.
+        return f'<span class="word">{m[0]}</span>' if len(html.unescape(m[0])) <= 80 else m[0]
+
+    def code(m):
+        text = re.sub(r"[^\s<>]*-[^\s<>]*", word, m[2])
+        if m[1].startswith("<pre"):
+            text = "".join(f'<span class="row">{line}</span>' for line in text.split("\n"))
+        return m[1] + text + "</code>"
 
     markup = re.sub(r'<a href="((?:https:|mailto:)[^"]*)">(.*?)</a>', link, markup, flags=re.S)
-    markup = re.sub(r"((?:^|(?<=>))[^<]+)", typed, markup)
+    markup = re.sub(r"((?:<pre[^>]*>)?<code[^>]*>)(.*?)</code>", code, markup, flags=re.S)
+    markup = re.sub(r"(?:^|(?<=>))[^<]+", lambda m: m[0].replace("_", '<span class="line">_</span>'), markup)
     return markup.replace("⋮", DOTS).replace("\ufffd", UNREADABLE)
 
 
@@ -124,30 +140,35 @@ def chapter(source, path, key, title, tree, ids):
     return f'<section class="chapter">\n<h1 id="{key}">{for_print(html.escape(title))}</h1>\n{for_print(body)}\n</section>\n'
 
 
-def booklet(lang, title, version, contents, chapters):
-    """HTML of a booklet. contents: [(anchor, text)]. The page numbers are
-    filled in by build(), once the first print shows them."""
+def booklet(lang, title, version, contents, chapters, note=""):
+    """HTML of a booklet. contents: [(anchor, text)], note: HTML below them. The
+    page numbers are filled in by build(), once the first print shows them."""
     toc = "\n".join(f'<li><a href="#{i}"><span>{t}</span><span class="number">{{page {i}}}</span></a></li>'
                     for i, t in contents)
     t, home = TEXT[lang], docs.SITE + ("/ja/docs/" if lang == "ja" else "/docs/")
+    if any("<pre" in c for c in chapters):
+        note += f"<p>{t['typing']}</p>\n"
     css = CSS % {"regular": "{font 400}", "bold": "{font 700}", "size": SIZES[lang], "page": t["page"],
                  "title": f"Lychnion · {title}".replace("\\", "").replace('"', "")}
     return (f'<!doctype html><html lang="{lang}"><meta charset="utf-8"><title>{html.escape(title)} | Lychnion</title>'
-            f"<style>{css}</style><body>\n<section class=\"cover\">{LOGO}\n<h1>{for_print(html.escape(title))}</h1>\n"
+            f"<style>{css}</style><body>\n<section class=\"cover\">{LOGO}\n<p class=\"title\">{for_print(html.escape(title))}</p>\n"
             f"<p>{html.escape(version)}</p>\n<p>{t['online']} {home}</p>\n<h2>{t['contents']}</h2>\n"
-            f'<ul class="toc">\n{toc}\n</ul>\n</section>\n{"".join(chapters)}</body></html>')
+            f'<ul class="toc">\n{toc}\n</ul>\n{note}</section>\n{"".join(chapters)}</body></html>')
 
 
 def booklets(content):
     """{file name: HTML} of all booklets."""
-    out = {}
+    out, sheet = {}, content["using"].get("sheet", {}).get("topic")
+    topics = [(name, topic) for name, topic in content["topics"] if name != sheet]
     for lang in docs.TEXT:
         t, src = docs.TEXT[lang], content["using"]["source"]
+        note = "".join(f"<p>{html.escape(topic[lang])}<br>{TEXT[lang]['sheet']} {docs.SITE}/pdf/{name}-{lang}.pdf</p>\n"
+                       for name, topic in content["topics"] if name == sheet)
         chapters = [chapter(src, topic["path"][lang], name, topic[lang], topic["tree"][lang], topic["ids"])
-                    for name, topic in content["topics"]]
+                    for name, topic in topics]
         out[f"user-guide-{lang}.pdf"] = booklet(
             lang, t["using"], docs.describes(lang, t["app"], src, content["using"]["version_file"]),
-            [(name, html.escape(topic[lang])) for name, topic in content["topics"]], chapters)
+            [(name, html.escape(topic[lang])) for name, topic in topics], chapters, note)
     for s in content["singles"]:
         ids = docs.anchors(s["path"], s["tree"])
         contents = [(f"{s['slug']}--{i}", docs.inline(text, lambda x: x))
@@ -161,8 +182,10 @@ def booklets(content):
 # --- Printing -------------------------------------------------------------
 
 def chrome():
+    if path := os.environ.get("CHROME"):
+        return path if Path(path).is_file() else sys.exit(f"CHROME={path} is not a file")
     names = ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser")
-    for c in (os.environ.get("CHROME"), "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    for c in ("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
               *map(shutil.which, names)):
         if c and Path(c).is_file():
             return c
@@ -234,10 +257,11 @@ def main():
     sheets = {f"{sheet['topic']}-{lang}.pdf": app.read_bytes(sheet["file"].format(lang=lang))
               for lang in docs.TEXT} if sheet else {}
     fonts = {w: app.read_bytes(path) for w, path in FONTS.items()}
-    same = " ".join(CHROME).encode() + b"".join(hashlib.sha256(fonts[w]).digest() for w in fonts)
+    how = " ".join(CHROME) + inspect.getsource(build) + inspect.getsource(print_pdf)
+    same = how.encode("utf-8") + b"".join(hashlib.sha256(fonts[w]).digest() for w in fonts)
     marks = {n: MARK + hashlib.sha256(same + t.encode("utf-8")).hexdigest().encode() + b"\n" for n, t in texts.items()}
 
-    old = {f.name: f.read_bytes() for f in folder.glob("*") if f.name[0] != "."} if folder.is_dir() else {}
+    old = {f.name: f.read_bytes() if f.is_file() else b"" for f in folder.glob("*") if f.name[0] != "."}
     changed = [n for n in texts if not old.get(n, b"").endswith(marks[n])]
     changed_sheets = [n for n, data in sheets.items() if old.get(n) != data]
     unknown = sorted(set(old) - set(texts) - set(sheets))

@@ -55,9 +55,9 @@ TEXT = {
         "warnings": "Warnings about publishers",
         "privacy": "Privacy policy",
         "sep": " ",
-        "booklet": "All topics as a booklet to print (PDF, A4)",
-        "guide_pdf": "This guide to print (PDF, A4)",
-        "sheet": "This sheet to print (PDF, A4, 1 page)",
+        "booklet": "{title}: booklet to print (PDF, A4)",
+        "guide_pdf": "{title}: booklet to print (PDF, A4)",
+        "sheet": "{title}: sheet to print (PDF, A4, 1 page)",
         "app": "Lychnion",
         "description": "How to use the Lychnion app, publish your own guides, and host them.",
         "topic_description": "Help for the Lychnion app: {topic}.",
@@ -86,9 +86,9 @@ TEXT = {
         "warnings": "発行元についての警告",
         "privacy": "プライバシーポリシー",
         "sep": "",
-        "booklet": "すべての項目を印刷用の冊子で開く（PDF、A4）",
-        "guide_pdf": "この説明書を印刷用に開く（PDF、A4、英語のみ）",
-        "sheet": "この手順書を印刷用に開く（PDF、A4、1 ページ）",
+        "booklet": "「{title}」の印刷用 PDF（冊子、A4）",
+        "guide_pdf": "「{title}」の印刷用 PDF（冊子、A4、英語のみ）",
+        "sheet": "「{title}」の印刷用 PDF（A4、1 ページ）",
         "app": "リクニオン",
         "description": "リクニオンのアプリの使い方と、資料の発行・配信のしかた。",
         "topic_description": "リクニオンのヘルプ：{topic}",
@@ -477,12 +477,12 @@ def single_link(lang, prefix, s, current=None):
             f'<span class="tag">{TEXT[lang]["english_only"]}</span></li>')
 
 
-def pdf_link(lang, page, name, text, only=""):
+def pdf_link(lang, page, name, text, title, only=""):
     """A link to a PDF of tools/build_pdfs.py. page: the site path the link is
     on. only: the PDF's language, if it is not the page's."""
     href = "../" * page.strip("/").count("/") + f"../pdf/{name}.pdf"
     hreflang = f' hreflang="{only}"' if only else ""
-    return f'<p class="pdf"><a href="{href}"{hreflang}>{TEXT[lang][text]}</a></p>\n'
+    return f'<p class="pdf"><a href="{href}"{hreflang}>{html.escape(TEXT[lang][text].format(title=title))}</a></p>\n'
 
 
 def article(lang, path, title, tree, ids, resolve, about, navigation, section, note="", pager=""):
@@ -544,6 +544,8 @@ def load(folder):
             "path": path, "ids": anchors(path["en"], parsed["en"][1]),
             "tree": {lang: parsed[lang][1] for lang in TEXT},
             **{lang: parsed[lang][0] for lang in TEXT}}))
+    if using.get("sheet") and using["sheet"]["topic"] not in dict(topics):
+        sys.exit(f"tools/docs.json: the sheet's topic {using['sheet']['topic']} is not in {base}/")
     return {"using": {**using, "source": src}, "topics": topics, "singles": singles, "redirects": config["redirects"]}
 
 
@@ -560,12 +562,12 @@ def build(folder):
         body = [f'<main class="wrap doc docs-start">\n<h1>{t["docs"]}</h1>\n<p class="lead">{t["lead"]}</p>',
                 f'<h2 id="using">{t["using"]}</h2>\n<p>{t["using_lead"]}</p>\n<ul>']
         body += [f'<li><a href="using/{n}/">{html.escape(topic[lang])}</a></li>' for n, topic in topics]
-        body.append("</ul>\n" + pdf_link(lang, root, f"user-guide-{lang}", "booklet"))
+        body.append("</ul>\n" + pdf_link(lang, root, f"user-guide-{lang}", "booklet", t["using"]))
         for s in singles:
             lead = s["description"] if lang == "en" else t[s["slug"] + "_lead"]
             body.append(f'<h2 id="{s["slug"]}">{t[s["slug"]]}</h2>\n<p>{html.escape(lead)}</p>\n'
                         f'<ul>\n{single_link(lang, "", s)}\n</ul>\n'
-                        + pdf_link(lang, root, f"{s['slug']}-guide-en", "guide_pdf", "" if lang == "en" else "en"))
+                        + pdf_link(lang, root, f"{s['slug']}-guide-en", "guide_pdf", s["title"], "" if lang == "en" else "en"))
         pages[root] = shell(lang, root, t["docs"], t["description"], "\n".join(body + ["</main>"]), (twin, True))
 
         for i, (name, topic) in enumerate(topics):
@@ -581,7 +583,7 @@ def build(folder):
                 article(lang, path, topic[lang], topic["tree"][lang], topic["ids"], src.resolver(source),
                         about(lang, t["app"], src, source, using["version_file"]),
                         nav(lang, "../../", topics, singles, path), t["using"],
-                        note=pdf_link(lang, root + path, f"{name}-{lang}", "sheet") if sheet else "",
+                        note=pdf_link(lang, root + path, f"{name}-{lang}", "sheet", topic[lang]) if sheet else "",
                         pager=f'<div class="pager">\n{pager}</div>\n'),
                 (twin + path, True))
 
@@ -594,7 +596,7 @@ def build(folder):
                     nav("en", "../", topics, singles, path), TEXT["en"][s["slug"]],
                     note='<p class="note">This guide is in English only. '
                          '<span lang="ja">日本語版はまだありません。</span></p>\n'
-                         + pdf_link("en", "/docs/" + path, f"{s['slug']}-guide-en", "guide_pdf")),
+                         + pdf_link("en", "/docs/" + path, f"{s['slug']}-guide-en", "guide_pdf", s["title"])),
             ("/ja/docs/", False))
     real = set(pages)
     for old, new in content["redirects"].items():

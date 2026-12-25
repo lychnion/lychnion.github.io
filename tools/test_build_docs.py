@@ -91,7 +91,7 @@ class Build(unittest.TestCase):
         self.addCleanup(setattr, b, "ROOT", b.ROOT)
         self.top = Path(tmp.name).resolve()
         b.ROOT = self.site = self.top / "site"
-        self.redirects = {}
+        self.redirects, self.sheet = {}, {}
         for name in ("user-guide-en", "user-guide-ja", "hosting-guide-en"):
             self.write(self.site / f"pdf/{name}.pdf", "")
         self.help = {"01-first.md": ("# First\n\n## One\n\nHello.", "# はじめ\n\n## いち\n\nこんにちは。"),
@@ -127,7 +127,7 @@ class Build(unittest.TestCase):
         head = subprocess.run([*git, "rev-parse", "HEAD"], check=True, capture_output=True, text=True,
                               env=env).stdout.strip()
         self.write(self.site / "tools/docs.json", json.dumps({
-            "sources": {"app": head}, "using": {"repo": "app", "folder": "help", "version_file": "pubspec.yaml"},
+            "sources": {"app": head}, "using": {"repo": "app", "folder": "help", "version_file": "pubspec.yaml", **self.sheet},
             "single": [{"slug": "hosting", "repo": "app", "path": "node.md", "version_file": "pubspec.yaml",
                         "product": "Node", "description": "d"}], "redirects": self.redirects}))
 

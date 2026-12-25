@@ -34,9 +34,15 @@ class Print(unittest.TestCase):
         self.assertIn(f"/blob/{'a' * 7}/x.md)", p.for_print('<a href="https://github.com/o/r/blob/%s/x.md">x</a>' % ("a" * 40)))
 
     def test_commands_can_be_typed(self):
-        out = p.for_print('<code id="a_b">x_y --no-run &lt;id&gt; - --</code>')
-        self.assertIn('<code id="a_b">x<span class="line">_</span>y <span class="option">--no-run</span>', out)
-        self.assertEqual(re.sub("<[^>]+>", "", out), "x_y --no-run &lt;id&gt; - --")
+        out = p.for_print('<code id="a_b">x_y --no-run &lt;id&gt;</code> a_b')
+        self.assertIn('<code id="a_b">x<span class="line">_</span>y <span class="word">--no-run</span>', out)
+        self.assertEqual(re.sub("<[^>]+>", "", out), "x_y --no-run &lt;id&gt; a_b")
+        self.assertNotIn("word", p.for_print(f"<code>https://{'a-' * 40}</code>"))
+
+    def test_lines_of_a_command_are_told_apart(self):
+        out = p.for_print('<pre tabindex="0"><code>a --b\n\n  c</code></pre>')
+        self.assertEqual(out, '<pre tabindex="0"><code><span class="row">a <span class="word">--b</span></span>'
+                              '<span class="row"></span><span class="row">  c</span></code></pre>')
 
     def test_page_numbers_go_through_nested_page_lists(self):
         self.assertEqual(p.page_numbers(pdf({"a": 1, "b-c": 3})), {"a": 1, "b-c": 3})
@@ -86,6 +92,38 @@ class Booklets(unittest.TestCase):
         last = [text for n, text in self.printed if n == "user-guide-en.pdf"][-1]
         self.assertIn('<a href="#second"><span>Second</span><span class="number">3</span></a>', last)
 
+    def test_sheet_is_copied_and_linked_not_printed(self):
+        self.sheet = {"sheet": {"topic": "second", "file": "sheet-{lang}.pdf"}}
+        for lang in ("en", "ja"):
+            self.write(self.top / f"app/sheet-{lang}.pdf", f"sheet {lang}")
+        self.commit()
+        self.run_script()
+        self.assertEqual((self.site / "pdf/second-ja.pdf").read_text(), "sheet ja")
+        text = dict(self.printed)["user-guide-en.pdf"]
+        self.assertNotIn("Bye.", text)
+        self.assertIn("https://lychnion.com/pdf/second-en.pdf", text)
+        t.Build.run_script(self)
+        self.assertIn('href="../../../../pdf/second-ja.pdf"', t.Build.page(self, "ja/docs/using/second"))
+        self.write(self.site / "pdf/second-en.pdf", "old")
+        with self.assertRaisesRegex(SystemExit, "second-en.pdf"):
+            self.run_script("--check")
+        self.sheet["sheet"]["topic"] = "gone"
+        self.commit()
+        with self.assertRaisesRegex(SystemExit, "gone is not in"):
+            self.run_script()
+
+    def test_page_numbers_that_do_not_settle_stop(self):
+        count = iter(range(2, 99))
+        with mock.patch.object(p, "page_numbers", lambda data: dict.fromkeys(("first", "second", "hosting"), next(count))):
+            with self.assertRaisesRegex(SystemExit, "do not settle"):
+                self.run_script()
+
+    def test_failing_chrome_stops(self):
+        for path, message in (("/usr/bin/false", "wrote no PDF"), ("/no/chrome", "is not a file")):
+            with self.subTest(path), mock.patch.dict("os.environ", {"CHROME": path}), \
+                    self.assertRaisesRegex(SystemExit, message):
+                p.print_pdf("x.pdf", "x", self.top)
+
     def test_missing_character_stops(self):
         with self.assertRaisesRegex(SystemExit, "Lucida"):
             self.run_script(font="AAAAAA+LucidaGrande")
@@ -95,6 +133,10 @@ class Booklets(unittest.TestCase):
         with self.assertRaisesRegex(SystemExit, "mine.pdf"):
             self.run_script()
         self.assertTrue((self.site / "pdf/mine.pdf").exists())
+        (self.site / "pdf/mine.pdf").unlink()
+        (self.site / "pdf/folder").mkdir()
+        with self.assertRaisesRegex(SystemExit, "folder"):
+            self.run_script()
 
 
 if __name__ == "__main__":
