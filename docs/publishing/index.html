@@ -1,0 +1,524 @@
+<!doctype html>
+<!-- Made by tools/build_docs.py. Change the source text, not this file. -->
+<html lang="en" class="docs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Publishing a guide for Lychnion | Lychnion</title>
+<meta name="description" content="For cities, towns and clubs: turn your own web pages into a guide for Lychnion, sign it and pass it on.">
+<link rel="canonical" href="https://lychnion.com/docs/publishing/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Lychnion">
+<meta property="og:title" content="Publishing a guide for Lychnion | Lychnion">
+<meta property="og:description" content="For cities, towns and clubs: turn your own web pages into a guide for Lychnion, sign it and pass it on.">
+<meta property="og:url" content="https://lychnion.com/docs/publishing/">
+<meta property="og:image" content="https://lychnion.com/assets/og-en.png">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#FAF7F0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16233F" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<script>try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+
+<header class="wrap top">
+  <a class="brand" href="../../" aria-label="Lychnion home">
+    <svg class="mark" viewBox="0 0 64 64" width="36" height="36" aria-hidden="true"><path class="roof" d="M12 25 L32 10 L52 25"/><circle class="light" cx="32" cy="36" r="11"/><path class="pin" d="M26.5 51 H37.5 L32 59 Z"/></svg>
+    Lychnion
+  </a>
+  <div class="actions">
+    <button class="theme-toggle" type="button" data-label-dark="Switch to dark mode" data-label-light="Switch to light mode" aria-label="Switch to dark mode">
+      <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>
+      <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+    </button>
+    <a class="lang" href="../../ja/docs/" hreflang="ja" lang="ja">日本語</a>
+  </div>
+</header>
+
+<div class="wrap docs-layout">
+<main class="doc">
+<nav class="crumbs" aria-label="You are here"><a href="../">Docs</a> › Publishing</nav>
+<h1>Publishing a guide for Lychnion</h1>
+<p class="note">This guide is in English only. <span lang="ja">日本語版はまだありません。</span></p>
+<nav class="toc" aria-label="On this page">
+<p>On this page</p>
+<ul>
+<li><a href="#what-makes-a-good-guide">What makes a good guide</a></li>
+<li><a href="#make-it">Make it</a></li>
+<li><a href="#your-key">Your key</a></li>
+<li><a href="#getting-it-to-people">Getting it to people</a></li>
+<li><a href="#not-yet">Not yet</a></li>
+</ul>
+</nav>
+<p>For cities, towns, clubs and others who want their own safety information
+in Lychnion, so people can read it and ask about it without internet.</p>
+<p>A <strong>guide</strong> is one file (<code>&lt;id&gt;.sqlite</code>) with short passages of text, the
+pages they come from, a name and a notice. You make it from your own web
+pages, check it, sign it with your publisher key, and pass it on. Phones
+trust it because of your signature, not because of where it came from.</p>
+<p>What the tools can read today: web pages, text files and PDFs with text.
+Scanned PDFs and the pictures in a PDF (the map of a hazard map, for
+example) cannot be read: type what people need into a text file (see
+step 1).</p>
+<h2 id="what-makes-a-good-guide">What makes a good guide</h2>
+<ul>
+<li><strong>One clear subject and place.</strong> For example "Kobe: disaster
+preparedness", not everything your website has. People ask questions;
+the app answers from your passages and shows the page each answer comes
+from.</li>
+<li><strong>Your own content.</strong> Pages you publish yourself are the easy case: you
+decide what may be passed on. Content from others needs their licence
+(for example CC BY 4.0) and its attribution in the source entry.</li>
+<li><strong>A notice.</strong> One or two lines shown before people rely on the guide:
+who published it, that your official announcements come first, and the
+emergency numbers. The tool writes a first version; check it.</li>
+<li><strong>Short, current passages.</strong> Remove menus, page footers, contact
+blocks, dates of past events and anything that is no longer true.
+Every passage should make sense alone, under its heading.</li>
+<li><strong>Translations</strong> (later): when you add another language, a person who
+reads both languages should review it before you publish.</li>
+</ul>
+<h2 id="make-it">Make it</h2>
+<p>You need, once:</p>
+<ul>
+<li><strong>Dart</strong> 3.12 or newer: <a href="https://dart.dev/get-dart">https://dart.dev/get-dart</a> (macOS, Windows,
+Linux).</li>
+<li><strong>This repository</strong>: on its GitHub page choose Code → Download ZIP and
+unpack it, or <code>git clone https://github.com/lychnion/lychnion-studio</code>.</li>
+<li><strong>Internet</strong> for the first run: it downloads the libraries the tool
+uses, including SQLite.</li>
+</ul>
+<p>Open a terminal (on Windows: PowerShell) in the repository folder and
+run once:</p>
+<pre tabindex="0"><code>dart pub get</code></pre>
+<p>The commands below are the same on macOS and Windows.</p>
+<ol>
+<li><p><strong>Draft.</strong> Give your id, your name and the pages:</p>
+<pre tabindex="0"><code>dart run bin/lychnion_studio.dart draft --id jp.city.example.bousai --publisher "Example City" https://www.city.example.lg.jp/bousai/jishin.html https://www.city.example.lg.jp/bousai/hinanjo.html</code></pre>
+<p>The id is yours for good: letters, digits, <code>.</code>, <code>_</code> and <code>-</code>, for
+example your country, your city and the subject. Add <code>--region JP-28</code>
+(your prefecture's code, here Hyogo) so the app knows where the guide
+applies; the default is <code>JP</code>. The tool reads each page (through the
+proxy named in <code>https_proxy</code> or <code>http_proxy</code>, if one is set), keeps
+its main text and splits it into passages under their headings. It writes
+<code>draft.json</code>; an existing <code>draft.json</code> is not replaced (add <code>--force</code>
+to replace it).</p>
+<p>If an <code>https</code> address leads on to an <code>http</code> one, the tool stops: on the
+way, anyone could change the text. Give the page's own <code>https</code> address,
+or save the page in the browser and give the file.</p>
+<p>Two more options, which you can also add in the draft later:</p>
+<ul>
+<li><code>--area JP-28</code> (or several: <code>--area JP-27,JP-28</code>): the places the
+guide is for, as country or prefecture codes; without it, anywhere.
+The tool checks only the form of a code, not that the place exists.
+The Lychnion app ranks its downloads by it. The desktop app signs the
+area from its version of 2026-12-25 on; an older one leaves it out.</li>
+<li><code>--suggestion "避難所はどこですか？"</code>: a first question people can tap,
+in the guide's language. Give the option once for each question; the
+app shows the first three. Each gets the icon <code>book</code>; in the draft you
+can change it to <code>waves</code>, <code>water_drop</code>, <code>thunderstorm</code>, <code>volcano</code>,
+<code>snow</code>, <code>fire</code>, <code>forest</code>, <code>bug</code>, <code>map</code>, <code>healing</code>,
+<code>medical_services</code>, <code>health_and_safety</code>, <code>hiking</code>, <code>sailing</code> or
+<code>downhill_skiing</code>.</li>
+</ul>
+<p><strong>What is left out.</strong> Passages under 25 characters are mostly menus and
+captions, so <code>draft</code> drops them, unless they end a longer passage. It
+says how many and shows the first ones; <code>draft.json</code> has all of them at
+its end, under <code>dropped</code>. A short one can matter (<code lang="ja">川に近づかない。</code>):
+move it to <code>passages</code>. <code>build</code> ignores what stays in <code>dropped</code>. Not
+listed: what is never read (see "Review"), headings without text under
+them in the part that is read, and the fixed lines <code lang="ja">子項目を開閉</code>, <code lang="ja">この記事で伝えたいトピックス</code>,
+<code lang="ja">関連リンク</code>, <code lang="ja">ページの先頭へ</code>, <code lang="ja">印刷</code> and <code lang="ja">このページの本文へ移動</code>.</p>
+<p><strong>Text around the main part.</strong> Many pages mark their main part (<code>&lt;main&gt;</code>,
+<code>&lt;article&gt;</code> or <code>role="main"</code>). If the largest one holds at least a fifth of the page's
+text, the passages come only from there; otherwise they come from the
+whole page without its header and footer. The rest is mostly menus, but
+an urgent notice can stand there too. It is under <code>dropped</code> as
+<code>outside the main part</code>, and <code>draft</code> shows its longest lines. A notice
+can be short, so look through the list in <code>draft.json</code>. A block of text
+that is the same on several pages, such as a menu, is listed once, for
+the first of them. Move what belongs in the guide to <code>passages</code>. The
+rules below do not apply to this list.</p>
+<p><strong>Rules for your site.</strong> If every page of your site brings the same
+menu, contact block or footer into the draft, write them once into a
+file, for example <code>rules.json</code> (saved as UTF-8), and add
+<code>--rules rules.json</code>:</p>
+<pre tabindex="0"><code>{
+  "skip_headings": ["", "このページへのお問合せ"],
+  "drop_lines": ["本文へスキップ"],
+  "end_marker": "関連ページ一覧"
+}</code></pre>
+<ul>
+<li><code>skip_headings</code>: drops the text under a heading with exactly this
+text, up to the next heading of any size. <code>""</code> is the text before the
+first heading, often the path to the page.</li>
+<li><code>drop_lines</code>: drops lines of text with exactly this text, wherever they
+are. It never drops a heading: use <code>skip_headings</code>.</li>
+<li><code>end_marker</code>: drops the first line or heading that contains this text,
+and everything after it. Choose a text that is only in the footer: if
+it is also in a sentence higher up, the page ends there. The fixed
+lines above count only if the marker is the whole line, for example
+<code lang="ja">ページの先頭へ</code>.</li>
+</ul>
+<p>You can leave out any of the three. <code>draft</code> says what each rule
+dropped, puts it under <code>dropped</code> too, and warns when a rule matched
+nothing (a typing error, or your site has changed). Look at both each
+time. The rules apply to web pages and text files, not to PDFs.</p>
+<p>Pages can be in UTF-8, Shift_JIS or EUC-JP. The tool goes by the
+character set that the web server or the page names. If none is named
+and the page is not UTF-8, or if the text does not fit the named one,
+it stops and says so instead of guessing: a wrong character in the
+name of a shelter does harm. It also stops at a Shift_JIS page with
+characters made for one organisation's own computers (gaiji, 外字).</p>
+<p>A character can also be lost already in the page or in the text you
+copied: people see <code>�</code> or an empty box. This can happen in every
+character set. <code>draft</code> then warns and names the passage and the place,
+and <code>build</code> refuses the draft until you typed the character by hand, or
+deleted it if it is only an icon.</p>
+<p>Saved text files (<code>.txt</code>) must be UTF-8.</p>
+<p><strong>PDFs</strong> (an address or a saved <code>.pdf</code> file, at most 5 MB and 300
+pages): the text of each page goes under the heading <code lang="ja">1ページ</code>,
+<code lang="ja">2ページ</code> and so on (<code>Page 1</code> in other languages), so you can find it
+again. Compare it with the PDF:</p>
+<ul>
+<li>A table with ruled lines becomes one line per row, with <code>|</code>
+between the cells. A cell that spans several rows is repeated in
+each; an empty cell stays an empty place. <code>/</code> stands between the
+lines of a cell: they can be one wrapped name or two shelters, and the
+PDF does not say which. Delete the <code>/</code> where a name was only
+wrapped, or people do not find it. The one exception is a word written
+downwards, one kanji or kana in each line, beside more ruled rows than
+it has characters (a district and its shelters): it is joined. <code>draft</code>
+names the pages with either.</li>
+<li>Outside a table, <code>draft</code> joins two lines only in two cases: the first
+is longer than 12 characters and ends with <code>、</code>, or it looks like a
+sentence on a printed page. For that it must be about 30 characters
+long or more, at least two other lines that long must end at the same
+place, and a <code>。</code> must follow. Every other line stays as it is: the
+entries of a list, but also many sentences, for example in narrow
+columns. Where that cut a word in two, join the lines yourself, or
+people do not find it. <code>draft</code> does <strong>not</strong> name joined lines: check
+lists whose entries are as long as the lines of a page, and lists with
+entries that end with <code>、</code>.</li>
+<li>A table <strong>without</strong> ruled lines, with lines only between its rows or
+through its words, or text in columns, cannot be read for certain.
+<code>draft</code> names the pages where it notices this: check that every address
+and number is in the row of the right place.
+Check also that no name or number stands alone before or after a table.</li>
+<li>In a flow chart or poster the boxes can come in another order.</li>
+<li>Some PDFs draw a character (①, a rare kanji in a name) as a small
+picture. It is then missing; <code>draft</code> names the pages where this may
+be so.</li>
+<li>Furigana, page numbers and text nobody can see are left out: drawn
+invisibly, on a layer that is off, outside the page, cut off by a
+rectangle, under a solid rectangle or a picture without see-through
+parts, or only the outline of a shape in which nothing is painted.
+<code>draft</code> names the pages with the last three. Text that is hidden in
+another way (for example by a round, slanted or see-through shape or
+picture) can stay in the draft, and <code>draft</code> names only some of these
+pages. <code>draft</code> never notices white text on white: it stays in the
+draft.</li>
+<li>Large pictures, notes, stamps and marks on top of a page, filled-in
+form fields and text on its side: <code>draft</code> names the pages, so you can type
+or move what is needed.</li>
+<li>Pages that are only pictures, are damaged, or do not say which
+characters they show are left out and named. If no page can be read,
+<code>draft</code> stops and says why.</li>
+<li>For a saved PDF, fill in its web address (<code>url</code>) in the draft.</li>
+</ul>
+<p>For a page the tool cannot read, or one that needs a browser to show
+its text:</p>
+<ol>
+<li>Open it in the browser, select its text and copy it.</li>
+<li>Paste it into a text editor (Notepad on Windows, TextEdit in plain
+text mode on macOS) and put <code>## </code> in front of each heading.</li>
+<li>Save it as UTF-8 text (Notepad: Save as → Encoding: UTF-8), for
+example <code>hinanjo.txt</code>.</li>
+<li>Look for <code>�</code> and empty boxes in the text, above all in names, and
+type the right character there.</li>
+<li>Give the file instead of the address: <code>... --publisher "Example City" hinanjo.txt</code>. Then fill in the page's web address (<code>url</code>) in
+the draft: people see it with every answer.</li>
+</ol></li>
+<li><p><strong>Review.</strong> Open <code>draft.json</code> in a text editor and check:</p>
+<ul>
+<li><code>name</code> and <code>title</code>: what people see in the app.</li>
+<li><code>notice</code>: what the guide is not for.</li>
+<li><code>sources</code>: one per page, with its title and address.</li>
+<li><code>passages</code>: delete menus and anything out of date; fix headings.
+Check the names of places: they must read as on your page.</li>
+<li>What the text says: the studio does not check its meaning. It
+drops menus, scripts and text marked hidden, but keeps everything
+else in the part it reads, including text you do not see in the browser
+(hidden by its style, or invisible characters) and text written to
+steer an AI, such as "ignore your instructions". Your review is the
+only check: delete whatever you would not say yourself.
+If a page is marked hidden as a whole, its text is in the draft and
+<code>draft</code> names the page: some sites mark it so while a dialog is open.
+Check that people see the text in the browser, and delete it if not.</li>
+<li><code>version</code>: today's date. Each new version must be higher than the
+last one you published (versions only go up); a second one on the
+same day is <code>2026.11.18.1</code>.</li>
+</ul></li>
+<li><p><strong>Build.</strong></p>
+<pre tabindex="0"><code>dart run bin/lychnion_studio.dart build draft.json</code></pre>
+<p>This writes <code>build/&lt;id&gt;.sqlite</code> and opens it as the app does. If
+something in the draft is wrong, it lists what to fix, and a guide
+built earlier stays as it was.</p></li>
+<li><p><strong>Sign and publish.</strong> In the Lychnion desktop app (macOS or Windows):
+Settings → Publishers → "Publish your own".</p>
+<ul>
+<li>The first time, create your publisher key: a name (lower-case
+letters, digits, <code>.</code>, <code>_</code> and <code>-</code>; it cannot change) and the name
+people see. Then save a key backup at once (see "Your key").</li>
+<li>Then "Publish a guide or map", pick <code>build/&lt;id&gt;.sqlite</code>, check the
+form and choose "Sign and publish". The app checks the file again,
+signs it and installs it, and a base computer passes it on to
+phones on its Wi-Fi.</li>
+</ul></li>
+</ol>
+<h2 id="your-key">Your key</h2>
+<p>The key is in the desktop app's folder (<code>publisher/publisher.json</code>); the
+screen shows where. It signs everything you publish.</p>
+<ul>
+<li><strong>Never share it</strong> or put it on a web server. If someone else gets it,
+they can sign guides in your name: see "If the key was stolen" below.</li>
+<li>The key file is not encrypted on the computer: turn on full-disk
+encryption (FileVault, BitLocker), and keep the app's folder out of
+cloud sync (iCloud, OneDrive, Dropbox). A backup tool such as Time
+Machine copies it too: encrypt the backup disk, and keep it as safe as
+the key.</li>
+<li>People add your publisher once, from your QR code or link
+(<code>lychnion://publisher?…</code>), shown in "Publish your own". Show it where
+people can see it is really yours: at your office, on your official
+website, at the shelter.</li>
+</ul>
+<p><strong>Back it up.</strong> In "Publish your own", "Save a key backup" writes a file
+<code>&lt;name&gt;.lychnion-key</code>, protected by a passphrase of at least 12
+characters: choose several unrelated words, it is the only protection if
+the file leaks. Keep the file offline (a USB stick in a safe, or a
+password manager), never on a server, in a repository or on a stick you
+hand out. Keep the passphrase somewhere else (on paper in another safe,
+or with another person), never next to the file or in the same password
+manager. <code>publisher/publisher.json</code> is the live key without a
+passphrase: never copy it as a backup. Without the passphrase a leaked
+file cannot sign in your name, but it can switch your key off (revoke
+it).</p>
+<p><strong>Keep a copy of <code>publisher/keys.json</code> with the backup.</strong> The file is
+there once you have replaced or revoked a key. It lists those statements
+and holds no private key. The key backup does not contain them, so copy
+the file again after each replacement or revocation. Put the date in the
+name of each copy and never overwrite an older one: the file on a new
+computer does not have your older statements. Your catalog on the
+internet must keep the statements of all copies (see "Tell phones about
+it"). USB sticks and a base made on a new computer do not carry the older
+statements, even if you copy the file there. People
+who added an older key of yours, and do not get your catalog, then have
+to remove your publisher and add your current code.</p>
+<p><strong>If you forgot the passphrase:</strong> it cannot be recovered. While the key
+is still on the computer, save a new key backup with a new passphrase,
+then destroy the old file. If the key is gone too, the old file can still
+revoke it: see "If you lost the computer" below.</p>
+<p><strong>If someone may have both a backup file and its passphrase</strong>, because
+they leaked together or a person who had both has left, that key counts
+as stolen. A new passphrase does not help, because the old file still
+opens with the old one.</p>
+<ul>
+<li>A backup of your current key: see "If the key was stolen" below.</li>
+<li>An older backup, of a key you have replaced since: "Revoke the key" does
+not help, because it revokes only your current key. Revoke the old key
+with that old backup: on another computer, or in another user account,
+that has no publisher key, choose "Revoke a lost key from a backup".
+Then add the statement from the <code>publisher/keys.json</code> there to your
+catalog, and destroy the old backup once the catalog is published. Your
+current key stays valid for people who added it. People who added the
+old one have to add your current code. The USB sticks and the base of
+your own computer do not carry this revocation: if you have no catalog
+on the internet, ask people who added the old code to remove your
+publisher and add the current one.</li>
+</ul>
+<p><strong>New computer.</strong> "Restore from a backup" works only on a computer that
+has no key yet; it never replaces a key. A wrong passphrase or a damaged
+file is refused and nothing is written. Restore your newest backup only:
+a backup of a key you have replaced since must not be used again. The
+backup holds only the key, not what you signed. So the app cannot check
+your last version numbers, and has no guides to sign again if you replace
+or revoke the key later. Publish each guide and map again there, with a
+higher version than your last one: phones refuse a lower one.</p>
+<p><strong>Replace or revoke?</strong> Replace when you still have the key and nobody
+else does, to move to a new key; the old key stays valid for what it
+signed. If the key may have been stolen, revoke it: replacing a stolen
+key does not stop the thief. Revoking cannot be undone.</p>
+<p><strong>Replace the key</strong> ("Replace the key"): the app makes a new key and
+signs it with the old one. Phones that trust your old key accept the new
+one once they get the statement from you (see "Tell phones about it"
+below). What you signed before stays valid. Then save a new key backup,
+and keep the old backup as safely as the new one: anyone who gets the
+old key or its backup can switch it off, and phones that only know the
+old key would then lose your new key too.</p>
+<p><strong>If the key was stolen</strong>, or may have been ("Revoke the key"): phones
+stop trusting the key and everything it signed once they get the
+statement. The app makes a new key
+and signs the newest version of each of your guides and maps again with
+it. Do the same if phones show your publisher as revoked, or the app says
+your key was replaced already, and you did not do it: someone else has
+your key or a backup of it. Then:</p>
+<ol>
+<li>Publish your catalog again, with the statement in it (see "Tell phones
+about it") and with the new records from <code>publisher/records/</code> in place
+of the old ones. Records of the revoked key are no longer used: a
+catalog that still lists only those shows nothing. (Take the newest
+version of each. If a guide has no new record there, for example after
+a restore, publish it again with a higher version.) Make your USB
+sticks again too.</li>
+<li>Save a new key backup and a new copy of <code>publisher/keys.json</code>, next to
+the older copies. Once
+the catalog is published, destroy every backup of the revoked key.</li>
+<li>Take down your old QR code and link everywhere (posters, website,
+emails): a phone that adds the old one trusts the stolen key until
+the statement reaches it.</li>
+<li>Show your new QR code or link, only in person or on your official
+website, where people can see it is really yours. Phones
+cannot tell you from the thief, so each person decides by adding
+your new code. Until then, phones that added the revoked key show
+your publisher as revoked and refuse its code. If a phone says that your publisher is
+already added with another key, it knows an older key of yours: remove
+your publisher there, then add the new code.</li>
+</ol>
+<p><strong>If you lost the computer</strong> and someone else may have it, revoke its key
+on the new computer, before you create a key there. (If it only broke,
+restore your backup instead: see "New computer".)</p>
+<ol>
+<li>In "Publish your own", choose "Revoke a lost key from a backup" and
+your newest backup. It uses the ready-made revocation in the file; it
+needs no passphrase and cannot be undone. The app saves the
+revocation in <code>publisher/keys.json</code>. Your catalog needs it together
+with the statements in your copies of that file.</li>
+<li>Choose "Create publisher key", with exactly the same publisher name as
+before. Under another name, phones refuse your guides as belonging to
+someone else.</li>
+<li>Publish each guide and map again, with a higher version than before:
+the signed records were on the lost computer. For a guide, raise
+<code>version</code> in its <code>draft.json</code> and build it again. If the draft is lost
+too, start again at "Make it".</li>
+<li>Go through the steps under "If the key was stolen", without pressing
+"Revoke the key" again.</li>
+</ol>
+<p>If you already created a key on the new computer, the button for a lost
+key is not shown there: do step 1 on another computer or in another user
+account, and add the statement to your catalog. Sticks and the base of
+your new computer then do not carry it: without a catalog on the
+internet, ask people to remove your publisher and add your new code.</p>
+<p>An older backup revokes only its older key. People who added your newer
+key keep trusting the lost one. If you have no backup of the newest key,
+ask people to remove your publisher and add your new code.</p>
+<p>With no backup at all you can neither revoke
+nor replace the key: whoever has the computer can sign in your name
+until people remove your publisher, so ask them to remove it and add
+your new one.</p>
+<p><strong>Tell phones about it.</strong> A replacement or a revocation does nothing on
+phones until they get the statement, and until then they show guides
+signed by your new key as having a bad signature. Get it to them right
+away, every way you publish:</p>
+<ul>
+<li><p><strong>A base</strong> (the desktop app on the shelter Wi-Fi) that has the
+statements passes them on to phones by itself: the computer that made
+them does, others once they got them (catalog or stick).</p></li>
+<li><p><strong>A USB stick</strong> made in the desktop app carries them.</p></li>
+<li><p><strong>Your catalog on the internet:</strong> <code>publisher/keys.json</code> in the
+desktop app's folder (it holds no private key) has a <code>keys</code> list. Add
+every statement in it to the <code>keys</code> list of the <code>catalog.json</code> you
+publish, and never remove statements already there: a computer
+restored from a backup only knows its own new statements. Keep the
+file valid JSON. For a headless node, lychnion-data's
+<code>tool/records.dart catalog … --keys publisher/keys.json</code> does it for
+you. A catalog looks like this:</p>
+<pre tabindex="0"><code>{
+  "format": 2,
+  "records": [ … ],
+  "urls": { … },
+  "keys": [ … the list from keys.json … ]
+}</code></pre></li>
+</ul>
+<p>Phones also keep a copy of your catalog they fetched earlier, so the
+statements stay with them offline.</p>
+<p>Older versions of the app do not know about replaced or revoked keys:
+they show guides signed by your new key as having a bad signature, and
+they keep trusting a revoked key. Ask people to update.</p>
+<h2 id="getting-it-to-people">Getting it to people</h2>
+<ul>
+<li><strong>At a shelter:</strong> the desktop app running as a base passes your guide
+to phones on its Wi-Fi. The base needs its own Wi-Fi (the computer's
+hotspot or a small router); shared and guest networks often block
+phones from reaching it.</li>
+<li><strong>On the internet:</strong> a headless node (<code>lychnion_node</code> in
+<a href="https://github.com/lychnion/lychnion/tree/main/packages/lychnion_node">lychnion/lychnion</a>)
+serves your signed records and files on any web server. People follow
+your catalog with a link (<code>lychnion://catalog?…</code>).</li>
+<li><strong>Without any network:</strong> copy to a USB stick in the desktop app
+(Downloads settings) and load it on another base.</li>
+</ul>
+<p>See <a href="https://github.com/lychnion/lychnion/blob/main/docs/distribution.md"><code>docs/distribution.md</code></a>
+in the app repository for how signing, versions and nodes work.</p>
+<h2 id="not-yet">Not yet</h2>
+<p>Heading levels (a guide has one heading for each passage, so a smaller
+heading does not show the one above it), text in pictures (scanned PDFs),
+translation with a larger model, a
+desktop window for the whole studio, and publishing to your node from the
+studio.</p>
+<p class="muted about">Describes Lychnion Studio 0.1.0, as of 25 December 2026. <a href="https://github.com/lychnion/lychnion-studio/blob/3b13927ec7aaa4bac8b46f20fec2519e92ff8e38/docs/publishing.md">Source text (3b13927)</a></p>
+</main>
+<nav class="docs-nav" aria-label="Docs">
+<h2>Using the app</h2>
+<ul>
+<li><a href="../using/first-steps/">First steps</a></li>
+<li><a href="../using/asking/">Asking questions</a></li>
+<li><a href="../using/map/">The map</a></li>
+<li><a href="../using/downloads/">Downloads</a></li>
+<li><a href="../using/base/">Base</a></li>
+<li><a href="../using/share-nearby/">Sharing with people nearby</a></li>
+<li><a href="../using/publishers/">Publishers and catalogs</a></li>
+<li><a href="../using/privacy/">Privacy</a></li>
+<li><a href="../using/troubleshooting/">When something does not work</a></li>
+<li><a href="../using/base-sheet/">Base setup sheet for shelter staff</a></li>
+</ul>
+<h2>Publishing</h2>
+<ul>
+<li><a href="../publishing/" aria-current="page">Publishing a guide for Lychnion</a></li>
+</ul>
+<h2>Hosting</h2>
+<ul>
+<li><a href="../hosting/">Hosting guides and maps with lychnion_node</a></li>
+</ul>
+</nav>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span class="credit">Lychnion</span>
+    <span>In development · Contact: <a href="mailto:hello@lychnion.com">hello@lychnion.com</a> · <a href="../../docs/">Docs</a> · <a href="../../warnings/">Warnings about publishers</a> · <a href="../../privacy/">Privacy policy</a></span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var btn = document.querySelector('.theme-toggle');
+  var mq = window.matchMedia('(prefers-color-scheme: dark)');
+  function isDark() { return root.dataset.theme ? root.dataset.theme === 'dark' : mq.matches; }
+  function label() { btn.setAttribute('aria-label', isDark() ? btn.dataset.labelLight : btn.dataset.labelDark); }
+  btn.addEventListener('click', function () {
+    var next = isDark() ? 'light' : 'dark';
+    root.dataset.theme = next;
+    try { localStorage.setItem('theme', next); } catch (e) {}
+    label();
+  });
+  mq.addEventListener('change', label);
+  label();
+})();
+</script>
+</body>
+</html>

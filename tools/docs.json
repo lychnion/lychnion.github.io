@@ -1,0 +1,27 @@
+{
+  "sources": {
+    "lychnion": "b9285874c64ca7068a848a5da4c13d6cc7dc6f32",
+    "lychnion-studio": "3b13927ec7aaa4bac8b46f20fec2519e92ff8e38"
+  },
+  "using": {"repo": "lychnion", "folder": "help", "version_file": "pubspec.yaml"},
+  "single": [
+    {
+      "slug": "publishing",
+      "repo": "lychnion-studio",
+      "path": "docs/publishing.md",
+      "version_file": "pubspec.yaml",
+      "product": "Lychnion Studio",
+      "description": "For cities, towns and clubs: turn your own web pages into a guide for Lychnion, sign it and pass it on."
+    },
+    {
+      "slug": "hosting",
+      "repo": "lychnion",
+      "path": "packages/lychnion_node/README.md",
+      "version_file": "packages/lychnion_node/pubspec.yaml",
+      "product": "lychnion_node",
+      "title": "Hosting guides and maps with lychnion_node",
+      "description": "For people who run a server or a small box: serve Lychnion guides and maps, and keep them up to date."
+    }
+  ],
+  "redirects": {}
+}
