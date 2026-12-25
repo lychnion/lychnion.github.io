@@ -2,6 +2,7 @@
 import contextlib
 import io
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -103,9 +104,11 @@ class Build(unittest.TestCase):
         path.write_text(text, encoding="utf-8")
 
     def commit(self):
+        # Without GIT_DIR and the like, so that only the repository made here changes.
+        env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
         repo = self.top / "app"
         if not repo.exists():
-            subprocess.run(["git", "init", "-q", str(repo)], check=True)
+            subprocess.run(["git", "init", "-q", str(repo)], check=True, env=env)
         for f in (repo / "help").rglob("*.md"):
             f.unlink()
         self.write(repo / "pubspec.yaml", "version: 1.2.3+4\n")
@@ -114,12 +117,13 @@ class Build(unittest.TestCase):
             for lang, text in zip(("en", "ja"), texts):
                 self.write(repo / "help" / lang / name, text)
         git = ["git", "-C", str(repo), "-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "commit.gpgsign=false"]
-        subprocess.run([*git, "add", "-A"], check=True)
+        subprocess.run([*git, "add", "-A"], check=True, env=env)
         # 16:00 UTC is the next day in Japan.
         subprocess.run([*git, "commit", "-qm", "x", "--allow-empty"], check=True,
-                       env={"PATH": "/usr/bin:/bin:/usr/local/bin:/opt/homebrew/bin",
-                            "GIT_COMMITTER_DATE": "2026-01-01T16:00:00Z", "GIT_AUTHOR_DATE": "2026-01-01T16:00:00Z"})
-        head = subprocess.run([*git, "rev-parse", "HEAD"], check=True, capture_output=True, text=True).stdout.strip()
+                       env={**env, "GIT_COMMITTER_DATE": "2026-01-01T16:00:00Z",
+                            "GIT_AUTHOR_DATE": "2026-01-01T16:00:00Z"})
+        head = subprocess.run([*git, "rev-parse", "HEAD"], check=True, capture_output=True, text=True,
+                              env=env).stdout.strip()
         self.write(self.site / "tools/docs.json", json.dumps({
             "sources": {"app": head}, "using": {"repo": "app", "folder": "help", "version_file": "pubspec.yaml"},
             "single": [{"slug": "hosting", "repo": "app", "path": "node.md", "version_file": "pubspec.yaml",
@@ -128,8 +132,9 @@ class Build(unittest.TestCase):
     def run_script(self, *args):
         argv, sys.argv = sys.argv, ["build_docs.py", *args]
         try:
-            with contextlib.redirect_stdout(io.StringIO()):
+            with contextlib.redirect_stdout(io.StringIO()) as out:
                 b.main()
+            return out.getvalue()
         finally:
             sys.argv = argv
 
@@ -173,10 +178,44 @@ class Build(unittest.TestCase):
         self.assertIn("url=/docs/using/other/", self.page("docs/using/second"))
         self.assertIn("url=/ja/docs/using/other/", self.page("ja/docs/using/second"))
 
+        # A second new name: both old addresses must go straight to it.
+        self.help["02-third.md"] = self.help.pop("02-other.md")
+        self.redirects["using/other"] = "using/third"
+        self.commit()
+        with self.assertRaisesRegex(SystemExit, "straight"):
+            self.run_script()
+        self.redirects["using/second"] = "using/third"
+        self.commit()
+        self.run_script()
+        self.assertIn("url=/docs/using/third/", self.page("docs/using/second"))
+
+    def test_wrong_redirects_stop(self):
+        for old, new in (("using/first", "using/second"), ("using/first/", "using/second"),
+                         ("../privacy", "using/second"), ("using/old", "using/none")):
+            self.redirects = {old: new}
+            self.commit()
+            with self.subTest(old), self.assertRaisesRegex(SystemExit, "docs.json"):
+                self.run_script()
+        self.assertEqual(self.page("privacy"), "<p>x</p>")
+        self.redirects = {"using/old": ""}
+        self.commit()
+        self.run_script()
+        self.assertIn("url=/ja/docs/\"", self.page("ja/docs/using/old"))
+
+    def test_gone_anchor_is_named(self):
+        self.commit()
+        self.run_script()
+        self.help["01-first.md"] = ("# First\n\n## Uno\n\nHello.", self.help["01-first.md"][1])
+        self.commit()
+        self.assertIn("docs/using/first/index.html#one", self.run_script())
+
     def test_stale_files_are_deleted_and_not_linked(self):
         self.commit()
         self.run_script()
         self.write(self.site / "docs/old/x.txt", "")
+        with self.assertRaisesRegex(SystemExit, "out of date"):
+            self.run_script("--check")
+        self.assertTrue((self.site / "docs/old/x.txt").exists())
         self.write(self.site / "index.html", '<a href="docs/old/x.txt">')
         with self.assertRaisesRegex(SystemExit, "leads nowhere"):
             self.run_script()
@@ -189,6 +228,17 @@ class Build(unittest.TestCase):
         self.help["01-first.md"] = (self.help["01-first.md"][0], "# はじめ\n\nなし")
         self.commit()
         with self.assertRaisesRegex(SystemExit, "headings differ"):
+            self.run_script()
+        self.commit()
+        (self.top / "app/help/ja/01-first.md").unlink()
+        git = ["git", "-C", str(self.top / "app"), "-c", "user.name=t", "-c", "user.email=t@example.com"]
+        env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+        subprocess.run([*git, "-c", "commit.gpgsign=false", "commit", "-qam", "x"], check=True, env=env)
+        config = json.loads((self.site / "tools/docs.json").read_text())
+        config["sources"]["app"] = subprocess.run(
+            [*git, "rev-parse", "HEAD"], check=True, env=env, capture_output=True, text=True).stdout.strip()
+        self.write(self.site / "tools/docs.json", json.dumps(config))
+        with self.assertRaisesRegex(SystemExit, "same files"):
             self.run_script()
 
 

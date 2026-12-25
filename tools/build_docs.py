@@ -119,7 +119,7 @@ def blocks(lines):
             out.append(("code", (m[1], "\n".join(lines[i + 1:end]))))
             i = end + 1
         elif m := re.match(r"(#{1,6}) +(.+?)\s*$", line):
-            if m[2].endswith("#"):
+            if re.search(r"\s#+$", m[2]):
                 raise Unsupported(f"not supported: {line}")
             out.append(("h", (len(m[1]), m[2])))
             i += 1
@@ -563,14 +563,18 @@ def build(folder):
                     note='<p class="note">This guide is in English only. '
                          '<span lang="ja">日本語版はまだありません。</span></p>\n'),
             ("/ja/docs/", False))
+    real = set(pages)
     for old, new in config["redirects"].items():
+        if not re.fullmatch(r"[a-z0-9-]+(/[a-z0-9-]+)*", old) or not re.fullmatch(r"([a-z0-9-]+(/[a-z0-9-]+)*)?", new):
+            sys.exit(f"tools/docs.json: write redirects like using/first-steps, not {old!r}: {new!r}")
         both = old.startswith("using/")
         for lang, root in (("en", "/docs/"), ("ja", "/ja/docs/"))[:2 if both else 1]:
-            url, goal = f"{root}{old}/", f"{root}{new}/"
-            if url in pages:
+            url, goal = f"{root}{old}/", f"{root}{new}/" if new else root
+            if url in real:
                 sys.exit(f"tools/docs.json: {url} is a page, so it cannot be a redirect")
-            if goal not in pages:
-                sys.exit(f"tools/docs.json: the redirect from {url} goes to {goal}, which is not a page")
+            if goal not in real:
+                sys.exit(f"tools/docs.json: the redirect from {url} goes to {goal}, which is not a page. "
+                         "Point it straight at a page that is there now")
             pages[url] = redirect(lang, url, goal)
     return {url.strip("/") + "/index.html": text for url, text in pages.items()}
 
