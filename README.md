@@ -14,7 +14,7 @@ Plain static files, no build step. Served by GitHub Pages at https://lychnion.co
 **Add a warning**
 
 1. Open the public GitHub issue in `lychnion/lychnion` first. The warning links to it.
-2. Take the full key from the publisher's link (the text after `key=`). Its code is the first 8 characters. Add the publisher on a test device and check that Settings → "Offline data" → "Publishers" shows the same code. If it does not, stop and find out why.
+2. Take the full key from the publisher's link (the text after `key=`, up to the next `&`; 43 characters without `=`). Its code is the first 8 characters. Add the publisher on a test device and check that Settings → "Offline data" → "Publishers" shows the same code. If it does not, stop and find out why.
    - Do not take the code from "Downloads": that can be another key.
    - If the link has `+`, `/` or `=` in the key (or `%2B`, `%2F`, `%3D`), write `-` for `+` and `_` for `/`, and leave out `=`.
 3. In `ja/warnings/index.html`, copy the first block from the `WARNINGS` comment to below the comment. Put the newest warning first. Fill in every word in CAPITALS and delete the `no-warnings` paragraph below the comment. Do the same in `warnings/index.html`.
@@ -26,7 +26,7 @@ Plain static files, no build step. Served by GitHub Pages at https://lychnion.co
 4. Change the "last updated" date on both pages.
 5. Look at both pages, open a pull request and have it reviewed. The site shows the warning a few minutes after the merge: check it there, in both languages.
 
-If a publisher in a warning replaces its key, add the new code and full key to the warning. The app then shows only the new code.
+If a publisher in a warning replaces its key, add the new code and full key to the warning. Keep the old ones: phones that have not learned of the change still show the old code.
 
 **Withdraw a warning** (it was wrong, or the problem is solved)
 
