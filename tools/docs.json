@@ -1,7 +1,7 @@
 {
   "sources": {
-    "lychnion": "b9285874c64ca7068a848a5da4c13d6cc7dc6f32",
-    "lychnion-studio": "3b13927ec7aaa4bac8b46f20fec2519e92ff8e38"
+    "lychnion": "736f547a39f57a4bdfe34e522e5df0ccebb8a7cf",
+    "lychnion-studio": "97ff200723abda74094b11afe69e5947ecfdbda8"
   },
   "using": {"repo": "lychnion", "folder": "help", "version_file": "pubspec.yaml"},
   "single": [

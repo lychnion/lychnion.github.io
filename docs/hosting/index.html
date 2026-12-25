@@ -56,13 +56,15 @@
 <p>A headless Lychnion node: a single program that serves Lychnion packages
 and maps to the app and to other nodes, and keeps itself current. For
 people who run a server or a small box; a city or a club can also use
-the desktop app instead (docs/distribution.md).</p>
+the desktop app instead (see
+<a href="https://github.com/lychnion/lychnion/blob/736f547a39f57a4bdfe34e522e5df0ccebb8a7cf/docs/distribution.md">how apps and data are distributed</a>).</p>
 <p>It serves a folder with the same layout as every node:</p>
 <pre tabindex="0"><code>catalog.json             signed records, files listed by hash
 blobs/sha256/&lt;sha256&gt;    every file, named by its SHA-256</code></pre>
 <p>Nothing on the node needs trust: the app checks every record's
 signature and every file's hash. The node never holds a signing key.</p>
 <h2 id="commands">Commands</h2>
+<p>Build the program first: see <a href="#build">Build</a>.</p>
 <pre tabindex="0"><code># fill (and later update) a folder from one or more catalogs
 lychnion_node pull --into /srv/lychnion \
   --kind package --kind map \
@@ -117,11 +119,18 @@ lychnion_node serve /srv/lychnion --every 30m --kind package --kind map \
 that worked the next one comes after that time, give or take a tenth
 (so many nodes do not ask at the same second). Ctrl-C or <code>docker stop</code>
 ends it; a download in the middle resumes next time.</p>
-<p>In the app, a node is a catalog to follow (Settings → Catalogs):
+<p>In the app, a node is a catalog to follow (Settings → "Offline data" →
+"Catalogs"):
 <code>http://&lt;node&gt;:8642/catalog.json</code>.</p>
 <h2 id="build">Build</h2>
-<pre tabindex="0"><code>dart pub get
+<p>You need git and <a href="https://dart.dev/get-dart">Dart</a> 3.12.2 or newer:</p>
+<pre tabindex="0"><code>git clone https://github.com/lychnion/lychnion
+cd lychnion/packages/lychnion_node
+dart pub get
 dart compile exe bin/lychnion_node.dart -o lychnion_node</code></pre>
+<p>This makes the program <code>lychnion_node</code> in that folder. Run it there as
+<code>./lychnion_node</code>, or move it to a folder in your <code>PATH</code> to use the
+commands above as they are.</p>
 <p>Or as a container, from the repository root:</p>
 <pre tabindex="0"><code>docker build -f packages/lychnion_node/Dockerfile -t lychnion-node .
 docker run -d -v /srv/lychnion:/data -p 8642:8642 lychnion-node
@@ -167,13 +176,13 @@ between the lookup and the download is not caught.</li>
 <li><code>pull</code> checks sizes; <code>check</code> also checks every hash. Run <code>check</code> now
 and then to find a damaged disk.</li>
 <li>A record stays until a higher version replaces it; a publisher
-cannot withdraw a version from nodes yet (to be decided with step 5).</li>
+cannot withdraw a version from nodes yet.</li>
 <li><code>serve</code> takes at most 64 requests at a time and closes idle
 connections after 30 seconds. On the open internet, put it behind a
 reverse proxy (TLS, rate limits).</li>
 </ul>
 <p>Licence: AGPL-3.0, as the app.</p>
-<p class="muted about">Describes lychnion_node 0.1.0, as of 25 December 2026. <a href="https://github.com/lychnion/lychnion/blob/b9285874c64ca7068a848a5da4c13d6cc7dc6f32/packages/lychnion_node/README.md">Source text (b928587)</a></p>
+<p class="muted about">Describes lychnion_node 0.1.0, as of 25 December 2026. <a href="https://github.com/lychnion/lychnion/blob/736f547a39f57a4bdfe34e522e5df0ccebb8a7cf/packages/lychnion_node/README.md">Source text (736f547)</a></p>
 </main>
 <nav class="docs-nav" aria-label="Docs">
 <h2>Using the app</h2>
