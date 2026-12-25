@@ -42,11 +42,11 @@ FONTS = {400: "assets/fonts/BIZUDPGothic-Regular.ttf", 700: "assets/fonts/BIZUDP
 
 TEXT = {
     "en": {"contents": "Contents", "online": "Newest version:", "sheet": "On its own page:",
-           "typing": "Commands: a line that starts further right belongs to the line above. "
-                     "Type both as one line, with a space between them.",
+           "typing": "A line that starts further right belongs to the line above: "
+                     "type them as one line, with a space between them.",
            "page": '"Page " counter(page) " of " counter(pages)'},
     "ja": {"contents": "目次", "online": "最新版：", "sheet": "別の 1 ページの PDF：",
-           "typing": "コマンド：右にずれて始まる行は、上の行の続きです。間に空白を入れて、1 行で入力してください。",
+           "typing": "右にずれて始まる行は、上の行の続きです。間に空白を入れて、1 行で入力してください。",
            "page": 'counter(page) " / " counter(pages) " ページ"'},
 }
 
@@ -59,7 +59,7 @@ CSS = """
 @page :first { @bottom-left { content: none; } @bottom-right { content: none; } }
 * { box-sizing: border-box; }
 body { margin: 0; color: #000; background: #fff; font: 400 %(size)s Guide; line-break: strict; overflow-wrap: break-word; }
-h1, h2, h3 { line-height: 1.35; break-after: avoid; }
+h1, h2, h3 { line-height: 1.35; break-after: avoid; white-space: pre-wrap; }
 h1 { margin: 0 0 6mm; font-size: 19pt; }
 h2 { margin: 6.5mm 0 1.5mm; font-size: 13.5pt; }
 h3 { margin: 6mm 0 1mm; font-size: 12.5pt; }
@@ -72,7 +72,9 @@ code, pre { font-family: Guide; }
 code { padding: 0 .8mm; background: #eee; overflow-wrap: anywhere; }
 pre { margin: 0 0 3mm; padding: 3mm 4mm; border: .3mm solid #888; font-size: .77em; line-height: 1.5;
       white-space: pre-wrap; overflow-wrap: anywhere; break-inside: avoid; }
-p:has(+ pre, + ul, + ol) { break-after: avoid; }
+p:has(+ pre, + ul, + ol), pre:has(+ .typing) { break-after: avoid; }
+pre:has(+ .typing) { margin-bottom: 1mm; }
+.typing { font-size: .8em; }
 .word { white-space: nowrap; }
 pre .row { display: block; min-height: 1.5em; padding-left: 10mm; text-indent: -10mm; }
 .line { padding: 0 .06em; border-bottom: .25mm solid; }
@@ -105,11 +107,12 @@ UNREADABLE = ('<svg width="1em" height="1em" viewBox="0 0 16 16" role="img" aria
               'stroke-width="1.4"/><circle cx="8" cy="12" r=".9" fill="#fff"/></svg>')
 
 
-def for_print(markup):
+def for_print(markup, lang="en"):
     """Paper has no links: adds the address where the text does not show it.
     And commands are typed from it: the font's own underscore is hardly visible,
     options and addresses must not break after a hyphen, and it must show where a
-    long line goes on (.row)."""
+    long line goes on (.row). Lines joined with a backslash become one, so that
+    there is only one kind of continued line."""
     def link(m):
         url, text = html.unescape(m[1]), html.unescape(re.sub("<[^>]+>", "", m[2]))
         shown = re.sub("^(https://|mailto:)", "", url)
@@ -122,22 +125,28 @@ def for_print(markup):
         return f'<span class="word">{m[0]}</span>' if len(html.unescape(m[0])) <= 80 else m[0]
 
     def code(m):
-        text = re.sub(r"[^\s<>]*-[^\s<>]*", word, m[2])
-        if m[1].startswith("<pre"):
-            text = "".join(f'<span class="row">{line}</span>' for line in text.split("\n"))
-        return m[1] + text + "</code>"
+        def words(text):
+            return re.sub(r"[^\s<>]*(?:-|://)[^\s<>]*", word, text)
+
+        if not m[1].startswith("<pre"):
+            return m[1] + words(m[2]) + m[3]
+        lines = re.sub(r" *\\\n *", " ", m[2]).split("\n")
+        rows = "".join(f'<span class="row">{words(line)}</span>' for line in lines)
+        # Lines that may not fit; in a list there is less room.
+        long = any(len(html.unescape(line)) > 75 for line in lines)
+        return m[1] + rows + m[3] + (f'\n<p class="typing">{TEXT[lang]["typing"]}</p>' if long else "")
 
     markup = re.sub(r'<a href="((?:https:|mailto:)[^"]*)">(.*?)</a>', link, markup, flags=re.S)
-    markup = re.sub(r"((?:<pre[^>]*>)?<code[^>]*>)(.*?)</code>", code, markup, flags=re.S)
+    markup = re.sub(r"((?:<pre[^>]*>)?<code[^>]*>)(.*?)(</code>(?:</pre>)?)", code, markup, flags=re.S)
     markup = re.sub(r"(?:^|(?<=>))[^<]+", lambda m: m[0].replace("_", '<span class="line">_</span>'), markup)
     return markup.replace("⋮", DOTS).replace("\ufffd", UNREADABLE)
 
 
-def chapter(source, path, key, title, tree, ids):
+def chapter(lang, source, path, key, title, tree, ids):
     """One topic. key makes its anchors unique in the booklet."""
     resolve = source.resolver(path)
     body = docs.render(tree, lambda t: f"#{key}--{t[1:]}" if t[0] == "#" else resolve(t), iter(f"{key}--{i}" for i in ids))
-    return f'<section class="chapter">\n<h1 id="{key}">{for_print(html.escape(title))}</h1>\n{for_print(body)}\n</section>\n'
+    return f'<section class="chapter">\n<h1 id="{key}">{for_print(html.escape(title))}</h1>\n{for_print(body, lang)}\n</section>\n'
 
 
 def booklet(lang, title, version, contents, chapters, note=""):
@@ -146,8 +155,6 @@ def booklet(lang, title, version, contents, chapters, note=""):
     toc = "\n".join(f'<li><a href="#{i}"><span>{t}</span><span class="number">{{page {i}}}</span></a></li>'
                     for i, t in contents)
     t, home = TEXT[lang], docs.SITE + ("/ja/docs/" if lang == "ja" else "/docs/")
-    if any("<pre" in c for c in chapters):
-        note += f"<p>{t['typing']}</p>\n"
     css = CSS % {"regular": "{font 400}", "bold": "{font 700}", "size": SIZES[lang], "page": t["page"],
                  "title": f"Lychnion · {title}".replace("\\", "").replace('"', "")}
     return (f'<!doctype html><html lang="{lang}"><meta charset="utf-8"><title>{html.escape(title)} | Lychnion</title>'
@@ -162,9 +169,10 @@ def booklets(content):
     topics = [(name, topic) for name, topic in content["topics"] if name != sheet]
     for lang in docs.TEXT:
         t, src = docs.TEXT[lang], content["using"]["source"]
-        note = "".join(f"<p>{html.escape(topic[lang])}<br>{TEXT[lang]['sheet']} {docs.SITE}/pdf/{name}-{lang}.pdf</p>\n"
+        url = f"{docs.SITE}/pdf/{sheet}-{lang}.pdf"
+        note = "".join(f'<p>{html.escape(topic[lang])}<br>{TEXT[lang]["sheet"]} <a href="{url}">{url}</a></p>\n'
                        for name, topic in content["topics"] if name == sheet)
-        chapters = [chapter(src, topic["path"][lang], name, topic[lang], topic["tree"][lang], topic["ids"])
+        chapters = [chapter(lang, src, topic["path"][lang], name, topic[lang], topic["tree"][lang], topic["ids"])
                     for name, topic in topics]
         out[f"user-guide-{lang}.pdf"] = booklet(
             lang, t["using"], docs.describes(lang, t["app"], src, content["using"]["version_file"]),
@@ -175,7 +183,7 @@ def booklets(content):
                     for i, (level, text) in zip(ids, docs.headings(s["tree"])) if level == 2]
         out[f"{s['slug']}-guide-en.pdf"] = booklet(
             "en", s["title"], docs.describes("en", s["product"], s["source"], s["version_file"]), contents,
-            [chapter(s["source"], s["path"], s["slug"], s["title"], s["tree"], ids)])
+            [chapter("en", s["source"], s["path"], s["slug"], s["title"], s["tree"], ids)])
     return out
 
 

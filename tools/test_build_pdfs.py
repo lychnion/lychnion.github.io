@@ -44,6 +44,15 @@ class Print(unittest.TestCase):
         self.assertEqual(out, '<pre tabindex="0"><code><span class="row">a <span class="word">--b</span></span>'
                               '<span class="row"></span><span class="row">  c</span></code></pre>')
 
+    def test_joined_lines_become_one(self):
+        out = p.for_print('<pre tabindex="0"><code>a \\\n  b \\\n  c\nd</code></pre>')
+        self.assertIn('<span class="row">a b c</span><span class="row">d</span>', out)
+        self.assertNotIn("typing", out)
+
+    def test_long_commands_say_how_to_type_them(self):
+        out = p.for_print(f'<pre tabindex="0"><code>{"ab " * 30}</code></pre>', "ja")
+        self.assertTrue(out.endswith(f'</code></pre>\n<p class="typing">{p.TEXT["ja"]["typing"]}</p>'))
+
     def test_page_numbers_go_through_nested_page_lists(self):
         self.assertEqual(p.page_numbers(pdf({"a": 1, "b-c": 3})), {"a": 1, "b-c": 3})
 
