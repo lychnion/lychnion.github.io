@@ -1,11 +1,32 @@
 # lychnion-site
 
-Temporary landing page for Lychnion (リクニオン), in English (`index.html`, the default) and Japanese (`ja/`).
-Plain static files, no build step. Served by GitHub Pages at https://lychnion.com (custom domain set by the `CNAME` file).
+The website of Lychnion (リクニオン), in English (`index.html`, the default) and Japanese (`ja/`).
+Plain static files: what is on `main` is what is online. Served by GitHub Pages at https://lychnion.com (custom domain set by the `CNAME` file).
 
 - `assets/style.css`: shared styles, light and dark mode follow the system setting.
 - `assets/og-ja.png`, `assets/og-en.png`: share images, made from `tools/og.html` with `tools/render-og.sh`.
 - Local preview: `python3 -m http.server 8765`
+
+## Docs
+
+`docs/` and `ja/docs/` are made by `tools/build_docs.py`. Do not edit them: the texts live in the source repositories, next to what they describe.
+
+| Section | Source | Languages |
+|---|---|---|
+| Using the app (`docs/using/`) | [lychnion `help/`](https://github.com/lychnion/lychnion/tree/main/help) | English, Japanese |
+| Publishing (`docs/publishing/`) | [lychnion-studio `docs/publishing.md`](https://github.com/lychnion/lychnion-studio/blob/main/docs/publishing.md) | English |
+| Hosting (`docs/hosting/`) | [lychnion `packages/lychnion_node/README.md`](https://github.com/lychnion/lychnion/blob/main/packages/lychnion_node/README.md) | English |
+
+`tools/docs.json` pins one commit of each source repository, and each page says which version it describes.
+
+**Bring the docs up to date**
+
+1. Fetch `main` in the clones of `lychnion` and `lychnion-studio`, which must be next to this repository (or pass `--sources DIR`).
+2. Put the new commits into `tools/docs.json` and run `python3 -I tools/build_docs.py`. It needs only Python 3.9 or newer and git. It stops at Markdown it does not know and at broken internal links.
+3. If it says that a page or an anchor is gone, other sites may link to it: keep the old address working. Page addresses come from the file names in `help/`, anchors from the English headings.
+4. Run `python3 tools/test_build_docs.py`, look at the changed pages, and open a pull request with the commits and the pages together.
+
+`python3 -I tools/build_docs.py --check` changes nothing and fails if a page does not match its source.
 
 ## Warnings about publishers
 
