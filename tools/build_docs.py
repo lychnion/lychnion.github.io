@@ -12,8 +12,9 @@ checked out there does not matter.
 Needs only Python 3.9+ and git. The Markdown reader knows the few things the
 sources use and stops at anything else, so nothing is shown wrongly without
 notice. docs/ and ja/docs/ belong to this script: files it does not write are
-deleted, but it stops before a page would go away without a redirect. --check writes nothing and fails if a page is out of date.
-Both also check every internal link and anchor of the whole site.
+deleted, but it stops before a page would go away without a redirect. The pages
+link to the PDFs of tools/build_pdfs.py, so run that first. --check writes
+nothing and fails if a page is out of date. Both also check every internal link and anchor of the whole site.
 """
 import argparse
 import datetime
@@ -54,6 +55,9 @@ TEXT = {
         "warnings": "Warnings about publishers",
         "privacy": "Privacy policy",
         "sep": " ",
+        "booklet": "All topics as a booklet to print (PDF, A4)",
+        "guide_pdf": "This guide to print (PDF, A4)",
+        "sheet": "This sheet to print (PDF, A4, 1 page)",
         "app": "Lychnion",
         "description": "How to use the Lychnion app, publish your own guides, and host them.",
         "topic_description": "Help for the Lychnion app: {topic}.",
@@ -82,6 +86,9 @@ TEXT = {
         "warnings": "発行元についての警告",
         "privacy": "プライバシーポリシー",
         "sep": "",
+        "booklet": "すべての項目を印刷用の冊子で開く（PDF、A4）",
+        "guide_pdf": "この説明書を印刷用に開く（PDF、A4、英語のみ）",
+        "sheet": "この手順書を印刷用に開く（PDF、A4、1 ページ）",
         "app": "リクニオン",
         "description": "リクニオンのアプリの使い方と、資料の発行・配信のしかた。",
         "topic_description": "リクニオンのヘルプ：{topic}",
@@ -276,13 +283,16 @@ class Source:
             sys.exit(f"{self.repo} at {self.commit[:7]}: {run.stderr.decode().strip()}\n"
                      f"Is the clone there and up to date? Try:\n"
                      f"  git -C {self.dir} fetch https://github.com/lychnion/{self.repo}.git main")
-        return run.stdout.decode("utf-8")
+        return run.stdout
 
-    def read(self, path):
+    def read_bytes(self, path):
         return self.git("show", f"{self.commit}:{path}")
 
+    def read(self, path):
+        return self.read_bytes(path).decode("utf-8")
+
     def names(self, folder):
-        return self.git("ls-tree", "-z", "--name-only", f"{self.commit}:{folder}").strip("\0").split("\0")
+        return self.git("ls-tree", "-z", "--name-only", f"{self.commit}:{folder}").decode("utf-8").strip("\0").split("\0")
 
     def version(self, path):
         m = re.search(r"^version:\s*([0-9.]+)", self.read(path), re.M)
@@ -467,6 +477,14 @@ def single_link(lang, prefix, s, current=None):
             f'<span class="tag">{TEXT[lang]["english_only"]}</span></li>')
 
 
+def pdf_link(lang, page, name, text, only=""):
+    """A link to a PDF of tools/build_pdfs.py. page: the site path the link is
+    on. only: the PDF's language, if it is not the page's."""
+    href = "../" * page.strip("/").count("/") + f"../pdf/{name}.pdf"
+    hreflang = f' hreflang="{only}"' if only else ""
+    return f'<p class="pdf"><a href="{href}"{hreflang}>{TEXT[lang][text]}</a></p>\n'
+
+
 def article(lang, path, title, tree, ids, resolve, about, navigation, section, note="", pager=""):
     t = TEXT[lang]
     up = "../" * path.count("/")
@@ -488,24 +506,27 @@ def article(lang, path, title, tree, ids, resolve, about, navigation, section, n
 </div>"""
 
 
+def describes(lang, product, source, version_file):
+    return TEXT[lang]["describes"].format(product=product, version=source.version(version_file),
+                                          date=show_date(source.date, lang))
+
+
 def about(lang, product, source, path, version_file):
     t = TEXT[lang]
-    line = t["describes"].format(product=product, version=source.version(version_file),
-                                 date=show_date(source.date, lang))
+    line = describes(lang, product, source, version_file)
     return f'{html.escape(line)}{t["sep"]}<a href="{source.url(path)}">{t["source"]} ({source.commit[:7]})</a>'
 
 
-def build(folder):
-    """{site file: text} of all docs pages."""
+def load(folder):
+    """The texts at their pinned commits, for the pages and the PDFs."""
     config = json.loads((ROOT / "tools/docs.json").read_text(encoding="utf-8"))
     sources = {r: Source(r, c, folder) for r, c in config["sources"].items()}
-    pages = {}
 
     singles = []
     for s in config["single"]:
         src = sources[s["repo"]]
         title, tree = split_title(s["path"], src.read(s["path"]))
-        singles.append({**s, "title": s.get("title", title), "tree": tree})
+        singles.append({**s, "title": s.get("title", title), "tree": tree, "source": src})
 
     using = config["using"]
     src, base = sources[using["repo"]], using["folder"]
@@ -523,6 +544,14 @@ def build(folder):
             "path": path, "ids": anchors(path["en"], parsed["en"][1]),
             "tree": {lang: parsed[lang][1] for lang in TEXT},
             **{lang: parsed[lang][0] for lang in TEXT}}))
+    return {"using": {**using, "source": src}, "topics": topics, "singles": singles, "redirects": config["redirects"]}
+
+
+def build(folder):
+    """{site file: text} of all docs pages."""
+    content = load(folder)
+    using, topics, singles = content["using"], content["topics"], content["singles"]
+    src, pages = using["source"], {}
 
     for lang, t in TEXT.items():
         root = "/ja/docs/" if lang == "ja" else "/docs/"
@@ -531,11 +560,12 @@ def build(folder):
         body = [f'<main class="wrap doc docs-start">\n<h1>{t["docs"]}</h1>\n<p class="lead">{t["lead"]}</p>',
                 f'<h2 id="using">{t["using"]}</h2>\n<p>{t["using_lead"]}</p>\n<ul>']
         body += [f'<li><a href="using/{n}/">{html.escape(topic[lang])}</a></li>' for n, topic in topics]
-        body.append("</ul>")
+        body.append("</ul>\n" + pdf_link(lang, root, f"user-guide-{lang}", "booklet"))
         for s in singles:
             lead = s["description"] if lang == "en" else t[s["slug"] + "_lead"]
             body.append(f'<h2 id="{s["slug"]}">{t[s["slug"]]}</h2>\n<p>{html.escape(lead)}</p>\n'
-                        f'<ul>\n{single_link(lang, "", s)}\n</ul>')
+                        f'<ul>\n{single_link(lang, "", s)}\n</ul>\n'
+                        + pdf_link(lang, root, f"{s['slug']}-guide-en", "guide_pdf", "" if lang == "en" else "en"))
         pages[root] = shell(lang, root, t["docs"], t["description"], "\n".join(body + ["</main>"]), (twin, True))
 
         for i, (name, topic) in enumerate(topics):
@@ -545,26 +575,29 @@ def build(folder):
                 f"{html.escape(topics[j][1][lang])}</a>\n"
                 for k, j in (("prev", i - 1), ("next", i + 1)) if 0 <= j < len(topics))
             source = topic["path"][lang]
+            sheet = using.get("sheet", {}).get("topic") == name
             pages[root + path] = shell(
                 lang, root + path, topic[lang], t["topic_description"].format(topic=topic[lang]),
                 article(lang, path, topic[lang], topic["tree"][lang], topic["ids"], src.resolver(source),
                         about(lang, t["app"], src, source, using["version_file"]),
                         nav(lang, "../../", topics, singles, path), t["using"],
+                        note=pdf_link(lang, root + path, f"{name}-{lang}", "sheet") if sheet else "",
                         pager=f'<div class="pager">\n{pager}</div>\n'),
                 (twin + path, True))
 
     for s in singles:
-        src, path = sources[s["repo"]], s["slug"] + "/"
+        src, path = s["source"], s["slug"] + "/"
         pages["/docs/" + path] = shell(
             "en", "/docs/" + path, s["title"], s["description"],
             article("en", path, s["title"], s["tree"], anchors(s["path"], s["tree"]), src.resolver(s["path"]),
                     about("en", s["product"], src, s["path"], s["version_file"]),
                     nav("en", "../", topics, singles, path), TEXT["en"][s["slug"]],
                     note='<p class="note">This guide is in English only. '
-                         '<span lang="ja">日本語版はまだありません。</span></p>\n'),
+                         '<span lang="ja">日本語版はまだありません。</span></p>\n'
+                         + pdf_link("en", "/docs/" + path, f"{s['slug']}-guide-en", "guide_pdf")),
             ("/ja/docs/", False))
     real = set(pages)
-    for old, new in config["redirects"].items():
+    for old, new in content["redirects"].items():
         if not re.fullmatch(r"[a-z0-9-]+(/[a-z0-9-]+)*", old) or not re.fullmatch(r"([a-z0-9-]+(/[a-z0-9-]+)*)?", new):
             sys.exit(f"tools/docs.json: write redirects like using/first-steps, not {old!r}: {new!r}")
         both = old.startswith("using/")

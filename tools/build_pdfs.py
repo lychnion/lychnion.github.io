@@ -1,0 +1,274 @@
+#!/usr/bin/env python3
+"""Prints the guides as PDF booklets (pdf/), from the same texts as the pages.
+
+    python3 -I tools/build_pdfs.py [--check] [--sources DIR]
+
+Run this before tools/build_docs.py, whose pages link to the PDFs. Both read
+the commits pinned in tools/docs.json.
+
+A4, large type, page numbers. Each topic starts on a new page, so one topic
+can be printed alone. The base setup sheet is one page of its own, made in
+lychnion/lychnion (tool/build_base_sheet.py), and copied from there as it is.
+
+Google Chrome or Chromium prints the pages, so nothing has to be installed.
+Set CHROME to its path if it is not found. The font is the app's own (BIZ
+UDPGothic, SIL OFL 1.1, free to embed). Stops when a character is not in it.
+
+Each PDF ends with a comment holding a hash of what it was made from, so only
+changed PDFs are printed again, and --check, which writes nothing and needs no
+Chrome, can tell when one is out of date.
+"""
+import argparse
+import hashlib
+import html
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import build_docs as docs  # noqa: E402
+
+CHROME = ["--headless", "--disable-gpu", "--no-first-run", "--no-pdf-header-footer", "--generate-pdf-document-outline"]
+MARK = b"%lychnion-pdf-source "
+FONTS = {400: "assets/fonts/BIZUDPGothic-Regular.ttf", 700: "assets/fonts/BIZUDPGothic-Bold.ttf"}
+
+TEXT = {
+    "en": {"contents": "Contents", "online": "Newest version:", "page": '"Page " counter(page) " of " counter(pages)'},
+    "ja": {"contents": "目次", "online": "最新版：", "page": 'counter(page) " / " counter(pages) " ページ"'},
+}
+
+CSS = """
+@font-face { font-family: Guide; font-weight: 400; src: url("%(regular)s"); }
+@font-face { font-family: Guide; font-weight: 700; src: url("%(bold)s"); }
+@page { size: A4; margin: 18mm 20mm 20mm;
+  @bottom-left { content: "%(title)s"; font: 9pt Guide; color: #444; }
+  @bottom-right { content: %(page)s; font: 9pt Guide; color: #444; } }
+@page :first { @bottom-left { content: none; } @bottom-right { content: none; } }
+* { box-sizing: border-box; }
+body { margin: 0; color: #000; background: #fff; font: 400 %(size)s Guide; line-break: strict; overflow-wrap: break-word; }
+h1, h2, h3 { line-height: 1.35; break-after: avoid; }
+h1 { margin: 0 0 6mm; font-size: 22pt; }
+h2 { margin: 6.5mm 0 1.5mm; font-size: 14.5pt; }
+h3 { margin: 6mm 0 1mm; font-size: 12.5pt; }
+p { margin: 0 0 3mm; orphans: 3; widows: 3; }
+ul, ol { margin: 0 0 3mm; padding-left: 7mm; }
+li { margin-bottom: 1.5mm; orphans: 2; widows: 2; }
+li > p:last-child, li > ul:last-child, li > ol:last-child, li > pre:last-child { margin-bottom: 0; }
+a { color: #000; text-decoration-thickness: .2mm; text-underline-offset: .6mm; }
+code, pre { font-family: Guide; }
+code { padding: 0 .8mm; background: #eee; overflow-wrap: anywhere; }
+pre { margin: 0 0 3mm; padding: 3mm 4mm; border: .3mm solid #888; font-size: .88em; line-height: 1.5;
+      white-space: pre-wrap; overflow-wrap: anywhere; break-inside: avoid; }
+p:has(+ pre, + ul, + ol) { break-after: avoid; }
+.option { white-space: nowrap; }
+.line { padding: 0 .06em; border-bottom: .25mm solid; }
+pre code { padding: 0; background: none; }
+.url { overflow-wrap: anywhere; font-size: .88em; }
+.chapter { break-before: page; }
+.cover svg { display: block; width: 26mm; height: 26mm; margin: 6mm 0 8mm -3mm; }
+.cover h1 { margin-bottom: 4mm; font-size: 28pt; }
+.cover p { margin-bottom: 1mm; font-size: 11pt; }
+.cover h2 { margin-top: 14mm; }
+.toc { list-style: none; padding: 0; }
+.toc a { display: flex; align-items: baseline; gap: 2mm; text-decoration: none; }
+.toc a::before { content: ""; order: 1; flex: 1; border-bottom: .3mm dotted #888; }
+.toc .number { order: 2; }
+"""
+# Size and line height: read at arm's length, also from a black-and-white printer.
+SIZES = {"ja": "12pt/1.65", "en": "12pt/1.55"}
+
+LOGO = ('<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 25 L32 10 L52 25" fill="none" stroke="#16233F" '
+        'stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="36" r="11" fill="#F2B544" '
+        'stroke="#16233F" stroke-width="2.6"/><path d="M26.5 51 H37.5 L32 59 Z" fill="#16233F"/></svg>')
+# The menu button: not in the font.
+DOTS = ('<svg width=".5em" height="1em" viewBox="0 0 8 16" role="img" aria-label="menu" style="vertical-align:-.15em">'
+        '<circle cx="4" cy="3" r="1.6"/><circle cx="4" cy="8" r="1.6"/><circle cx="4" cy="13" r="1.6"/></svg>')
+
+
+# The sign for an unreadable character, shown as an example: not in the font either.
+UNREADABLE = ('<svg width="1em" height="1em" viewBox="0 0 16 16" role="img" aria-label="U+FFFD" style="vertical-align:-.15em">'
+              '<path d="M8 0 16 8 8 16 0 8Z"/><path d="M6 6.4a2 2 0 1 1 2.6 2Q8 8.7 8 10" fill="none" stroke="#fff" '
+              'stroke-width="1.4"/><circle cx="8" cy="12" r=".9" fill="#fff"/></svg>')
+
+
+def for_print(markup):
+    """Paper has no links: adds the address where the text does not show it.
+    And commands are typed from it: the font's own underscore is hardly visible,
+    and an option such as --name must not break after its hyphens."""
+    def link(m):
+        url, text = html.unescape(m[1]), html.unescape(re.sub("<[^>]+>", "", m[2]))
+        shown = re.sub("^(https://|mailto:)", "", url)
+        # GitHub also finds a commit by the start of its name.
+        url = re.sub(r"(/blob/[0-9a-f]{7})[0-9a-f]{33}/", r"\1/", url)
+        return m[0] if shown in text else f'{m[0]} <span class="url">({html.escape(url)})</span>'
+
+    def typed(m):
+        text = re.sub(r"--[a-z][a-z-]*", r'<span class="option">\g<0></span>', m[1])
+        return text.replace("_", '<span class="line">_</span>')
+
+    markup = re.sub(r'<a href="((?:https:|mailto:)[^"]*)">(.*?)</a>', link, markup, flags=re.S)
+    markup = re.sub(r"((?:^|(?<=>))[^<]+)", typed, markup)
+    return markup.replace("⋮", DOTS).replace("\ufffd", UNREADABLE)
+
+
+def chapter(source, path, key, title, tree, ids):
+    """One topic. key makes its anchors unique in the booklet."""
+    resolve = source.resolver(path)
+    body = docs.render(tree, lambda t: f"#{key}--{t[1:]}" if t[0] == "#" else resolve(t), iter(f"{key}--{i}" for i in ids))
+    return f'<section class="chapter">\n<h1 id="{key}">{for_print(html.escape(title))}</h1>\n{for_print(body)}\n</section>\n'
+
+
+def booklet(lang, title, version, contents, chapters):
+    """HTML of a booklet. contents: [(anchor, text)]. The page numbers are
+    filled in by build(), once the first print shows them."""
+    toc = "\n".join(f'<li><a href="#{i}"><span>{t}</span><span class="number">{{page {i}}}</span></a></li>'
+                    for i, t in contents)
+    t, home = TEXT[lang], docs.SITE + ("/ja/docs/" if lang == "ja" else "/docs/")
+    css = CSS % {"regular": "{font 400}", "bold": "{font 700}", "size": SIZES[lang], "page": t["page"],
+                 "title": f"Lychnion · {title}".replace("\\", "").replace('"', "")}
+    return (f'<!doctype html><html lang="{lang}"><meta charset="utf-8"><title>{html.escape(title)} | Lychnion</title>'
+            f"<style>{css}</style><body>\n<section class=\"cover\">{LOGO}\n<h1>{for_print(html.escape(title))}</h1>\n"
+            f"<p>{html.escape(version)}</p>\n<p>{t['online']} {home}</p>\n<h2>{t['contents']}</h2>\n"
+            f'<ul class="toc">\n{toc}\n</ul>\n</section>\n{"".join(chapters)}</body></html>')
+
+
+def booklets(content):
+    """{file name: HTML} of all booklets."""
+    out = {}
+    for lang in docs.TEXT:
+        t, src = docs.TEXT[lang], content["using"]["source"]
+        chapters = [chapter(src, topic["path"][lang], name, topic[lang], topic["tree"][lang], topic["ids"])
+                    for name, topic in content["topics"]]
+        out[f"user-guide-{lang}.pdf"] = booklet(
+            lang, t["using"], docs.describes(lang, t["app"], src, content["using"]["version_file"]),
+            [(name, html.escape(topic[lang])) for name, topic in content["topics"]], chapters)
+    for s in content["singles"]:
+        ids = docs.anchors(s["path"], s["tree"])
+        contents = [(f"{s['slug']}--{i}", docs.inline(text, lambda x: x))
+                    for i, (level, text) in zip(ids, docs.headings(s["tree"])) if level == 2]
+        out[f"{s['slug']}-guide-en.pdf"] = booklet(
+            "en", s["title"], docs.describes("en", s["product"], s["source"], s["version_file"]), contents,
+            [chapter(s["source"], s["path"], s["slug"], s["title"], s["tree"], ids)])
+    return out
+
+
+# --- Printing -------------------------------------------------------------
+
+def chrome():
+    names = ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser")
+    for c in (os.environ.get("CHROME"), "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+              *map(shutil.which, names)):
+        if c and Path(c).is_file():
+            return c
+    sys.exit("Google Chrome or Chromium not found: set CHROME to its path")
+
+
+def print_pdf(name, text, tmp):
+    page, pdf = tmp / "guide.html", tmp / "guide.pdf"
+    page.write_text(text, encoding="utf-8")
+    pdf.unlink(missing_ok=True)
+    try:
+        run = subprocess.run(
+            [chrome(), *CHROME, f"--user-data-dir={tmp}/profile", f"--print-to-pdf={pdf}", page.as_uri()],
+            capture_output=True, text=True, timeout=120)
+    except subprocess.TimeoutExpired:
+        sys.exit(f"{name}: Chrome did not finish in 2 minutes")
+    if run.returncode or not pdf.exists():
+        sys.exit(f"{name}: Chrome wrote no PDF (exit {run.returncode}):\n{run.stderr[-2000:]}")
+    return pdf.read_bytes()
+
+
+def page_numbers(data):
+    """{anchor: page number} from the PDF's list of link targets."""
+    objects = {int(n): body for n, body in re.findall(rb"(?:^|\n)(\d+) 0 obj\s*(.*?)\s*endobj", data, re.S)}
+
+    def pages(n):
+        kids = re.search(rb"/Kids\s*\[(.*?)\]", objects[n], re.S)
+        return [p for k in re.findall(rb"(\d+) 0 R", kids[1]) for p in pages(int(k))] if kids else [n]
+
+    root = next(n for n, body in objects.items() if re.search(rb"/Type\s*/Pages\b", body) and b"/Parent" not in body)
+    number = {n: i for i, n in enumerate(pages(root), 1)}
+    return {a.decode(): number[int(n)]
+            for a, n in re.findall(rb"/([\w-]+)\s*\[\s*(\d+) 0 R\s*/XYZ", data) if int(n) in number}
+
+
+def build(name, text, fonts, tmp):
+    for weight, path in fonts.items():
+        text = text.replace(f"{{font {weight}}}", path.as_uri())
+    wanted = re.findall(r"\{page ([\w-]+)\}", text)
+    numbers = {}
+    # Numbers can move the text, so print until they are right.
+    for _ in range(4):
+        data = print_pdf(name, re.sub(r"\{page ([\w-]+)\}", lambda m: str(numbers.get(m[1], 88)), text), tmp)
+        found = page_numbers(data)
+        if missing := [w for w in wanted if w not in found]:
+            sys.exit(f"{name}: no page number for {', '.join(missing)}")
+        if numbers == (numbers := {w: found[w] for w in wanted}):
+            break
+    else:
+        sys.exit(f"{name}: the page numbers do not settle")
+    if other := {f.decode() for f in re.findall(rb"/FontName\s*/([^\s/<>]+)", data) if b"BIZUDPGothic" not in f}:
+        sys.exit(f"{name}: also embeds {', '.join(sorted(other))}: a character is missing in the guide's font")
+    return data, len(re.findall(rb"/Type\s*/Page\b", data))
+
+
+def main():
+    p = argparse.ArgumentParser(description="Prints the guides to pdf/.")
+    p.add_argument("--check", action="store_true", help="write nothing, fail if a PDF is out of date")
+    p.add_argument("--sources", type=Path, default=docs.ROOT.parent, help="folder with the clones")
+    args = p.parse_args()
+    folder = docs.ROOT / "pdf"
+    try:
+        content = docs.load(args.sources)
+        texts = booklets(content)
+    except docs.Unsupported as e:
+        sys.exit(f"Markdown this script does not know. {e}")
+    app = content["using"]["source"]
+    sheet = content["using"].get("sheet")
+    sheets = {f"{sheet['topic']}-{lang}.pdf": app.read_bytes(sheet["file"].format(lang=lang))
+              for lang in docs.TEXT} if sheet else {}
+    fonts = {w: app.read_bytes(path) for w, path in FONTS.items()}
+    same = " ".join(CHROME).encode() + b"".join(hashlib.sha256(fonts[w]).digest() for w in fonts)
+    marks = {n: MARK + hashlib.sha256(same + t.encode("utf-8")).hexdigest().encode() + b"\n" for n, t in texts.items()}
+
+    old = {f.name: f.read_bytes() for f in folder.glob("*") if f.name[0] != "."} if folder.is_dir() else {}
+    changed = [n for n in texts if not old.get(n, b"").endswith(marks[n])]
+    changed_sheets = [n for n, data in sheets.items() if old.get(n) != data]
+    unknown = sorted(set(old) - set(texts) - set(sheets))
+    if unknown:
+        sys.exit(f"not made by this script, move or delete them by hand: {', '.join(unknown)}")
+    if args.check:
+        if changed or changed_sheets:
+            sys.exit("out of date, run tools/build_pdfs.py: " + ", ".join(changed + changed_sheets))
+        print(f"{len(texts) + len(sheets)} PDFs up to date")
+        return
+    if not changed and not changed_sheets:
+        print(f"{len(texts) + len(sheets)} PDFs, nothing to print")
+        return
+    folder.mkdir(exist_ok=True)
+    for n in changed_sheets:
+        (folder / n).write_bytes(sheets[n])
+        print(f"copied pdf/{n}")
+    tmp = Path(tempfile.mkdtemp())
+    try:
+        paths = {w: tmp / f"{w}.ttf" for w in fonts}
+        for w, path in paths.items():
+            path.write_bytes(fonts[w])
+        for n in changed:
+            data, count = build(n, texts[n], paths, tmp)
+            data = data.rstrip() + b"\n" + marks[n]
+            (folder / n).write_bytes(data)
+            print(f"printed pdf/{n}: {count} pages, {len(data) // 1024} KB")
+    finally:
+        # Chrome can still be writing to its profile for a moment.
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+if __name__ == "__main__":
+    main()

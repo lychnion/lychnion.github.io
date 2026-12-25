@@ -1,9 +1,10 @@
 {
   "sources": {
-    "lychnion": "736f547a39f57a4bdfe34e522e5df0ccebb8a7cf",
-    "lychnion-studio": "97ff200723abda74094b11afe69e5947ecfdbda8"
+    "lychnion": "df4b058f38f0c83ce4fc5f86b473b79857726fdc",
+    "lychnion-studio": "297aec6b9e3fe60e264b75b0ab799db3d58122ab"
   },
-  "using": {"repo": "lychnion", "folder": "help", "version_file": "pubspec.yaml"},
+  "using": {"repo": "lychnion", "folder": "help", "version_file": "pubspec.yaml",
+            "sheet": {"topic": "base-sheet", "file": "assets/help/base-sheet-{lang}.pdf"}},
   "single": [
     {
       "slug": "publishing",

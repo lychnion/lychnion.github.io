@@ -92,6 +92,8 @@ class Build(unittest.TestCase):
         self.top = Path(tmp.name).resolve()
         b.ROOT = self.site = self.top / "site"
         self.redirects = {}
+        for name in ("user-guide-en", "user-guide-ja", "hosting-guide-en"):
+            self.write(self.site / f"pdf/{name}.pdf", "")
         self.help = {"01-first.md": ("# First\n\n## One\n\nHello.", "# はじめ\n\n## いち\n\nこんにちは。"),
                      "02-second.md": ("# Second\n\n## Two\n\nBye.", "# つぎ\n\n## に\n\nさようなら。")}
         for f in ("style.css", "favicon.svg", "favicon-32.png", "apple-touch-icon.png"):
