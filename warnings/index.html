@@ -51,7 +51,8 @@
 
   <h2>Current warnings</h2>
   <!-- WARNINGS: how to add and withdraw one is in README.md, "Warnings about publishers".
-       Copy this block below the comment, fill in the CAPITALS, and delete the "no warnings" paragraph.
+       Copy this block below the comment, fill in the CAPITALS, and delete the "no-warnings" paragraph.
+       Put Japanese text in <span lang="ja">...</span>.
   <article class="warning" id="KEY-CODE">
     <h3>PUBLISHER TITLE</h3>
     <dl>
@@ -64,6 +65,15 @@
       <dt>More information</dt><dd><a href="https://github.com/lychnion/lychnion/issues/NUMBER">GitHub issue #NUMBER</a></dd>
     </dl>
   </article>
+
+       When a warning is withdrawn, replace its block with this one:
+  <article class="warning withdrawn" id="KEY-CODE">
+    <h3>Warning withdrawn: PUBLISHER TITLE</h3>
+    <p>On <time datetime="YYYY-MM-DD">D MONTH YYYY</time> (Japan time) we withdrew the warning about PUBLISHER TITLE (<code>PUBLISHER NAME</code>, key code <code>KEY-CODE</code>). Reason: REASON (<a href="https://github.com/lychnion/lychnion/issues/NUMBER">GitHub issue #NUMBER</a>)</p>
+  </article>
+
+       When no warning is left, put this back:
+  <p class="no-warnings"><strong>There are no warnings at the moment.</strong></p>
   -->
   <p class="no-warnings"><strong>There are no warnings at the moment.</strong></p>
   <p>No warning does not mean that every publisher is safe. Only add publishers you know.</p>
@@ -75,12 +85,13 @@
     <li>If the code is the same, tap the bin button next to that publisher. Then tap “Remove” to confirm.</li>
   </ol>
   <p>This deletes the guides and maps of that publisher from your device. It also works without a network.</p>
-  <p>If the name is the same but the key code is different, it is not the publisher in the warning. A fake publisher may use the same name as a real one.</p>
+  <p>If the key code is different, it may be another publisher, even if the name is the same. A fake publisher may use the same name as a real one.</p>
+  <p><strong>If the app says “Key replaced” or “Key revoked”:</strong> you may not see the code from the warning. Compare the name in small letters instead (for example <code>jp.city.example</code>). If it is the same as in the warning and you are not sure that the publisher is safe, remove it. You can add it again later.</p>
 
   <h2 id="report">Report harmful content</h2>
   <p><strong>If someone is in danger, call 119 or 110 (in Japan) and tell the staff on site.</strong> Lychnion is not an emergency service.</p>
   <ul>
-    <li><strong>In public:</strong> use the <a href="https://github.com/lychnion/lychnion/issues/new?template=harmful-content.yml">form for harmful content</a> (you need a GitHub account). Everyone can read your report and your account name. Do not write personal data, such as names, phone numbers or addresses.</li>
+    <li><strong>In public:</strong> use the <a href="https://github.com/lychnion/lychnion/issues/new?template=harmful-content.yml">form for harmful content</a> (you need a GitHub account). Everyone can read your report and your account name. Do not write personal data, such as names, phone numbers or addresses. Do not paste a fake QR code or link into the form: send it by email.</li>
     <li><strong>In private:</strong> send an email to <a href="mailto:hello@lychnion.com">hello@lychnion.com</a>. Use this if your report is about a person. Email is not end-to-end encrypted.</li>
   </ul>
 </main>

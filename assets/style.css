@@ -353,6 +353,8 @@ html[lang="en"] .doc h1 { font-family: 'Lexend', sans-serif; font-weight: 500; l
 /* Warnings about publishers */
 .doc .no-warnings, .doc .warning { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 18px 22px; margin: 12px 0 16px; }
 .doc .warning { border-left: 6px solid var(--glow); }
+.doc .withdrawn { border-left-color: var(--line); }
+.doc .withdrawn p { margin: 0; overflow-wrap: anywhere; }
 .doc .warning h3 { margin: 0 0 8px; font-size: 19px; overflow-wrap: anywhere; }
 .doc .warning dl { margin: 0; }
 .doc .warning dt { font-size: 15px; color: var(--muted); }

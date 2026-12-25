@@ -51,19 +51,28 @@
 
   <h2>現在の警告</h2>
   <!-- WARNINGS: how to add and withdraw one is in README.md, "Warnings about publishers".
-       Copy this block below the comment, fill in the CAPITALS, and delete the "no warnings" paragraph.
+       Copy this block below the comment, fill in the CAPITALS, and delete the "no-warnings" paragraph.
   <article class="warning" id="KEY-CODE">
     <h3>PUBLISHER TITLE</h3>
     <dl>
       <dt>発行元の名前</dt><dd>PUBLISHER TITLE（<code>PUBLISHER NAME</code>）</dd>
       <dt>鍵のコード</dt><dd><code>KEY-CODE</code></dd>
-      <dt>鍵の全体</dt><dd><code>FULL KEY</code></dd>
+      <dt>鍵（全文字）</dt><dd><code>FULL KEY</code></dd>
       <dt>何が問題か</dt><dd>WHAT IS WRONG</dd>
       <dt>どうすればよいか</dt><dd>「設定」→「オフラインデータ」→「発行元」で、この発行元を削除してください（<a href="#remove">削除の方法</a>）。</dd>
       <dt>警告した日</dt><dd><time datetime="YYYY-MM-DD">YYYY年M月D日</time>（日本時間）</dd>
       <dt>詳しい情報</dt><dd><a href="https://github.com/lychnion/lychnion/issues/NUMBER">GitHub の Issue #NUMBER</a></dd>
     </dl>
   </article>
+
+       When a warning is withdrawn, replace its block with this one:
+  <article class="warning withdrawn" id="KEY-CODE">
+    <h3>取り消した警告：PUBLISHER TITLE</h3>
+    <p>PUBLISHER TITLE（<code>PUBLISHER NAME</code>、鍵のコード <code>KEY-CODE</code>）についての警告を、<time datetime="YYYY-MM-DD">YYYY年M月D日</time>（日本時間）に取り消しました。理由：REASON（<a href="https://github.com/lychnion/lychnion/issues/NUMBER">GitHub の Issue #NUMBER</a>）</p>
+  </article>
+
+       When no warning is left, put this back:
+  <p class="no-warnings"><strong>現在、警告はありません。</strong></p>
   -->
   <p class="no-warnings"><strong>現在、警告はありません。</strong></p>
   <p>警告がなくても、すべての発行元が安全だとは限りません。発行元は、知っているものだけを追加してください。</p>
@@ -75,12 +84,13 @@
     <li>コードが同じなら、その発行元のごみ箱のボタンをタップし、確認の画面で「削除」をタップします。</li>
   </ol>
   <p>その発行元の資料と地図が、お使いの端末から削除されます。ネットにつながっていなくても削除できます。</p>
-  <p>名前が同じでも、鍵のコードが違えば、警告の発行元とは別のものです。偽の発行元が、本物と同じ名前を使うこともあります。</p>
+  <p>鍵のコードが違えば、名前が同じでも、別の発行元かもしれません。偽の発行元が、本物と同じ名前を使うこともあります。</p>
+  <p><strong>「鍵を交換しました」または「鍵は無効にされました」と表示されているとき：</strong>警告にあるコードが表示されないことがあります。代わりに、英小文字の名前（例：<code>jp.city.example</code>）を見比べてください。名前が警告と同じで、安全かどうかわからないときは、その発行元を削除してください。あとで追加し直せます。</p>
 
   <h2 id="report">有害な内容を報告する</h2>
   <p><strong>危険が迫っているときは、119 番か 110 番に電話し、その場の職員にも伝えてください。</strong>リクニオンは緊急通報の窓口ではありません。</p>
   <ul>
-    <li><strong>公開で報告する：</strong><a href="https://github.com/lychnion/lychnion/issues/new?template=harmful-content.yml">有害な内容の報告フォーム</a>（GitHub のアカウントが必要です）。報告は、アカウント名も含めて誰でも読めます。名前、電話番号、住所など、個人に関する情報は書かないでください。</li>
+    <li><strong>公開で報告する：</strong><a href="https://github.com/lychnion/lychnion/issues/new?template=harmful-content.yml">有害な内容の報告フォーム</a>（GitHub のアカウントが必要です）。報告は、アカウント名も含めて誰でも読めます。名前、電話番号、住所など、個人に関する情報は書かないでください。偽の QR コードやリンクは、フォームに貼らずにメールで送ってください。</li>
     <li><strong>公開せずに報告する：</strong><a href="mailto:hello@lychnion.com">hello@lychnion.com</a> にメールで送ってください。個人に関わる内容は、こちらで知らせてください。メールはエンドツーエンドでは暗号化されません。</li>
   </ul>
 </main>

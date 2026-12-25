@@ -14,16 +14,23 @@ Plain static files, no build step. Served by GitHub Pages at https://lychnion.co
 **Add a warning**
 
 1. Open the public GitHub issue in `lychnion/lychnion` first. The warning links to it.
-2. In `ja/warnings/index.html`, copy the block from the `WARNINGS` comment to below the comment. Put the newest warning first. Fill in every word in CAPITALS and delete the `no-warnings` paragraph. Do the same in `warnings/index.html`.
-   - The key code is the first 8 characters of the full key. The app shows only this code. If the publisher has more than one key, list each code and key.
+2. Take the full key from the publisher's link (the text after `key=`). Its code is the first 8 characters. Add the publisher on a test device and check that Settings → "Offline data" → "Publishers" shows the same code. If it does not, stop and find out why.
+   - Do not take the code from "Downloads": that can be another key.
+   - If the link has `+`, `/` or `=` in the key (or `%2B`, `%2F`, `%3D`), write `-` for `+` and `_` for `/`, and leave out `=`.
+3. In `ja/warnings/index.html`, copy the first block from the `WARNINGS` comment to below the comment. Put the newest warning first. Fill in every word in CAPITALS and delete the `no-warnings` paragraph below the comment. Do the same in `warnings/index.html`.
+   - Copy the publisher's title as the app shows it, not from the link.
+   - In every field, write `&`, `<` and `>` as `&amp;`, `&lt;` and `&gt;`.
    - Dates are in Japan time (JST).
    - No personal data, and no link to the publisher or its QR code.
-   - The publisher chose its own title. Write `&`, `<` and `>` in it as `&amp;`, `&lt;` and `&gt;`.
-3. Change the "last updated" date on both pages.
-4. Look at both pages, open a pull request and have it reviewed. The site shows the warning a few minutes after the merge: check it there, in both languages.
+   - If the publisher has more than one key, list each code and full key.
+4. Change the "last updated" date on both pages.
+5. Look at both pages, open a pull request and have it reviewed. The site shows the warning a few minutes after the merge: check it there, in both languages.
+
+If a publisher in a warning replaces its key, add the new code and full key to the warning. The app then shows only the new code.
 
 **Withdraw a warning** (it was wrong, or the problem is solved)
 
 1. Write in the GitHub issue why the warning is withdrawn, and close the issue.
-2. On both pages, delete the block. In its place, write one paragraph with the publisher name, the key code, the date, the reason and the link to the issue, so that people who saw the warning learn that it no longer applies.
-3. If no warning is left, put the `no-warnings` paragraph back, from the git history. Change the "last updated" date, then continue as in step 4 above.
+2. On both pages, replace the block with the second block from the comment, so that people who saw the warning learn that it no longer applies. There is no fixed time for how long it stays: the maintainer decides.
+3. If no current warning is left, put the `no-warnings` paragraph back, above the withdrawn ones. It is in the comment too.
+4. Continue with steps 4 and 5 above.
