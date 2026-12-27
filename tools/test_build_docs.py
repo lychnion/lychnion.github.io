@@ -244,5 +244,13 @@ class Build(unittest.TestCase):
             self.run_script()
 
 
+class Visits(unittest.TestCase):
+    def test_pages_written_by_hand_count_visits(self):
+        root = Path(__file__).resolve().parent.parent
+        for d in ("", "privacy/", "warnings/", "ja/", "ja/privacy/", "ja/warnings/"):
+            line = f'<script src="{"../" * d.count("/")}assets/visits.js" defer></script>'
+            self.assertIn(line, (root / d / "index.html").read_text(encoding="utf-8"), d or "/")
+
+
 if __name__ == "__main__":
     unittest.main()

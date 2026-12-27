@@ -15,11 +15,11 @@
     return location.origin + location.pathname + (query ? '?' + query : '');
   }
 
-  // The website the visitor came from, without its query; null within this one.
+  // The website or Android app the visitor came from, never its page; null within this one.
   function from() {
     try {
       var url = new URL(document.referrer);
-      return url.host === location.host ? null : url.origin + url.pathname;
+      return url.host === location.host ? null : url.protocol + '//' + url.host + '/';
     } catch (e) { return null; }
   }
 
@@ -40,6 +40,10 @@
   } else {
     send('pageview');
   }
+  // Back or forward to a page the browser had kept: a visit too.
+  window.addEventListener('pageshow', function (event) {
+    if (event.persisted) send('pageview');
+  });
   document.addEventListener('click', function (event) {
     if (event.target.closest('a[href^="mailto:hello@lychnion.com"]')) send('contact_email_clicked');
   });
