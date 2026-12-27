@@ -96,7 +96,7 @@ class Build(unittest.TestCase):
             self.write(self.site / f"pdf/{name}.pdf", "")
         self.help = {"01-first.md": ("# First\n\n## One\n\nHello.", "# はじめ\n\n## いち\n\nこんにちは。"),
                      "02-second.md": ("# Second\n\n## Two\n\nBye.", "# つぎ\n\n## に\n\nさようなら。")}
-        for f in ("style.css", "favicon.svg", "favicon-32.png", "apple-touch-icon.png"):
+        for f in ("style.css", "visits.js", "favicon.svg", "favicon-32.png", "apple-touch-icon.png"):
             self.write(self.site / "assets" / f, "")
         for d in ("", "privacy/", "warnings/", "ja/", "ja/privacy/", "ja/warnings/"):
             self.write(self.site / d / "index.html", "<p>x</p>")

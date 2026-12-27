@@ -383,6 +383,7 @@ def shell(lang, url, title, description, body, other):
 <link rel="apple-touch-icon" href="{up}assets/apple-touch-icon.png">
 <script>try{{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}}catch(e){{}}</script>
 <link rel="stylesheet" href="{up}assets/style.css">
+<script src="{up}assets/visits.js" defer></script>
 </head>
 <body>
 
