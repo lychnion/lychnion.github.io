@@ -5,7 +5,12 @@ Plain static files: what is on `main` is what is online. Served by GitHub Pages 
 
 - `assets/style.css`: shared styles, light and dark mode follow the system setting.
 - `assets/og-ja.png`, `assets/og-en.png`: share images, made from `tools/og.html` with `tools/render-og.sh`.
+- `assets/visits.js`: counts visits, see below.
 - Local preview: `python3 -m http.server 8765`
+
+## Counting visits
+
+`assets/visits.js` counts visits and clicks on the contact address with Karida's own [Plausible](https://plausible.io), website `lychnion.com`: no cookies, nothing stored in the browser, and no script from another server. Only `lychnion.com` counts, not local previews. Every page needs the `<script>` line after the stylesheet; `tools/build_docs.py` adds it to the docs. When what is counted changes, change the section "This website" of both privacy pages too.
 
 ## Docs
 

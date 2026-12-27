@@ -96,7 +96,7 @@ class Build(unittest.TestCase):
             self.write(self.site / f"pdf/{name}.pdf", "")
         self.help = {"01-first.md": ("# First\n\n## One\n\nHello.", "# はじめ\n\n## いち\n\nこんにちは。"),
                      "02-second.md": ("# Second\n\n## Two\n\nBye.", "# つぎ\n\n## に\n\nさようなら。")}
-        for f in ("style.css", "favicon.svg", "favicon-32.png", "apple-touch-icon.png"):
+        for f in ("style.css", "visits.js", "favicon.svg", "favicon-32.png", "apple-touch-icon.png"):
             self.write(self.site / "assets" / f, "")
         for d in ("", "privacy/", "warnings/", "ja/", "ja/privacy/", "ja/warnings/"):
             self.write(self.site / d / "index.html", "<p>x</p>")
@@ -242,6 +242,14 @@ class Build(unittest.TestCase):
         self.write(self.site / "tools/docs.json", json.dumps(config))
         with self.assertRaisesRegex(SystemExit, "same files"):
             self.run_script()
+
+
+class Visits(unittest.TestCase):
+    def test_pages_written_by_hand_count_visits(self):
+        root = Path(__file__).resolve().parent.parent
+        for d in ("", "privacy/", "warnings/", "ja/", "ja/privacy/", "ja/warnings/"):
+            line = f'<script src="{"../" * d.count("/")}assets/visits.js" defer></script>'
+            self.assertIn(line, (root / d / "index.html").read_text(encoding="utf-8"), d or "/")
 
 
 if __name__ == "__main__":
