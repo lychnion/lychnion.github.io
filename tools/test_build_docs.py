@@ -251,6 +251,12 @@ class Visits(unittest.TestCase):
             line = f'<script src="{"../" * d.count("/")}assets/visits.js" defer></script>'
             self.assertIn(line, (root / d / "index.html").read_text(encoding="utf-8"), d or "/")
 
+    def test_pages_written_by_hand_have_the_company_line(self):
+        root = Path(__file__).resolve().parent.parent
+        for d in ("", "privacy/", "warnings/", "ja/", "ja/privacy/", "ja/warnings/"):
+            by = b.TEXT["ja" if d.startswith("ja/") else "en"]["by"]
+            self.assertIn(f'<span class="by">{by}</span>', (root / d / "index.html").read_text(encoding="utf-8"), d or "/")
+
 
 if __name__ == "__main__":
     unittest.main()
