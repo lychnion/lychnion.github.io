@@ -52,6 +52,7 @@ TEXT = {
         "dark": "Switch to dark mode",
         "light": "Switch to light mode",
         "footer": "In development · Contact:",
+        "by": 'Lychnion is published by Karida G.K. <a href="https://karida.info/technology/software/">Our work with software and maps</a>',
         "warnings": "Warnings about publishers",
         "privacy": "Privacy policy",
         "sep": " ",
@@ -83,6 +84,7 @@ TEXT = {
         "dark": "ダークモードに切り替え",
         "light": "ライトモードに切り替え",
         "footer": "開発中 · 連絡先：",
+        "by": 'リクニオンは、Karida合同会社が提供しています。<a href="https://karida.jp/technology/software/">ソフトウェアと地図のご案内</a>',
         "warnings": "発行元についての警告",
         "privacy": "プライバシーポリシー",
         "sep": "",
@@ -407,6 +409,7 @@ def shell(lang, url, title, description, body, other):
   <div class="wrap">
     <span class="credit">Lychnion</span>
     <span>{t['footer']}{t['sep']}<a href="mailto:hello@lychnion.com">hello@lychnion.com</a> · <a href="{home}docs/">{t['docs']}</a> · <a href="{home}warnings/">{t['warnings']}</a> · <a href="{home}privacy/">{t['privacy']}</a></span>
+    <span class="by">{t['by']}</span>
   </div>
 </footer>
 
