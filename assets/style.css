@@ -371,6 +371,7 @@ footer {
 }
 footer .wrap { display: flex; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; }
 footer .credit { font-family: 'Lexend', sans-serif; }
+footer .by { flex-basis: 100%; }
 
 /* Phone width */
 @media (max-width: 820px) {
